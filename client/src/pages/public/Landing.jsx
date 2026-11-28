@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import GalleryNavbar from '../../components/gallery/GalleryNavbar'
 import GalleryCard from '../../components/gallery/GalleryCard'
-import HexagonBackground from '../../components/public/HexagonBackground'
+import { Hexagon } from '../../components/ui/hexagon'
 import '../../components/login/belt.css'
 import { SearchIcon } from '../../components/dashboard/icons'
 import { fetchGalleryPapers, normalizeGalleryPaper } from '../../services/galleryService'
@@ -32,7 +32,19 @@ export default function Landing() {
 
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-linear-to-br from-navy-900 to-navy-500 font-display text-white">
-      <HexagonBackground />
+      <Hexagon
+        className="min-h-[32rem]"
+        fade="radial"
+        fill={1}
+        gap={0}
+        intensity={0.35}
+        lineWidth={2}
+        lit={0}
+        radius={90}
+        rounding={0}
+        size={34}
+        speed={1.2}
+      />
       <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 sm:px-8">
         <GalleryNavbar />
 

@@ -8,9 +8,20 @@ const hash = (a, b, salt) => {
   return ((h ^ (h >>> 15)) >>> 0) / 4294967296
 }
 
+const MASKS = {
+  none: 'none',
+  radial: 'radial-gradient(ellipse 85% 75% at 50% 40%, #000 25%, transparent 100%)',
+  top: 'linear-gradient(to bottom, transparent, #000 25%)',
+  bottom: 'linear-gradient(to bottom, #000 75%, transparent)',
+  left: 'linear-gradient(to right, transparent, #000 25%)',
+  right: 'linear-gradient(to right, #000 75%, transparent)',
+}
+
 /**
  * Decorative honeycomb backdrop. The outlines and the light both come from
  * theme variables, so the same scene tints a light page and glows on a dark one.
+ *
+ * The prop names mirror the shadcn Hexagon background so the two can be swapped.
  */
 export default function HexagonBackground({
   className = '',
@@ -22,6 +33,10 @@ export default function HexagonBackground({
   wave = 0.7,
   radius = 160,
   opacity = 1,
+  fill = 0.6,
+  intensity = 1,
+  rounding = 0.15,
+  fade = 'radial',
 }) {
   const rootRef = useRef(null)
   const canvasRef = useRef(null)
@@ -35,6 +50,7 @@ export default function HexagonBackground({
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const pointer = { x: -1e6, y: -1e6, active: false }
     const presses = []
+    const edges = new Map()
     let width = 0
     let height = 0
     let elapsed = 2.4
@@ -57,18 +73,54 @@ export default function HexagonBackground({
       if (width < 2 || height < 2) return
       const t = elapsed
       ctx.clearRect(0, 0, width, height)
-      ctx.lineJoin = 'round'
+      ctx.lineJoin = rounding > 0 ? 'round' : 'miter'
+      edges.clear()
 
       const hexRadius = size / Math.sqrt(3)
       const xStep = size + gap
       const yStep = 1.5 * hexRadius + gap
-      const outlineAlpha = (dark ? 0.2 : 0.13) * opacity
-      const glowAlpha = (dark ? 0.9 : 0.65) * opacity
+      // Odd-width strokes land on half pixels; even-width strokes on whole pixels.
+      const snap = lineWidth % 2 === 1 ? 0.5 : 0
+      const shareEdges = gap === 0 && rounding === 0
+      const outlineAlpha = (dark ? 0.2 : 0.13) * (0.5 + 0.5 * intensity) * opacity
+      const glowAlpha = (dark ? 0.9 : 0.65) * intensity * opacity
 
-      for (let col = -1; col * xStep <= width + xStep; col += 1) {
-        for (let row = -1; row * yStep <= height + yStep; row += 1) {
-          const x = col * xStep
-          const y = row * yStep + (col % 2 !== 0 ? yStep / 2 : 0)
+      const vertices = []
+      for (let k = 0; k < 6; k += 1) {
+        const angle = (Math.PI / 180) * (60 * k - 90)
+        vertices.push([hexRadius * Math.cos(angle), hexRadius * Math.sin(angle)])
+      }
+
+      const trace = (points) => {
+        ctx.beginPath()
+        if (rounding <= 0) {
+          ctx.moveTo(points[0][0], points[0][1])
+          for (let k = 1; k < 6; k += 1) ctx.lineTo(points[k][0], points[k][1])
+          ctx.closePath()
+          return
+        }
+        const amount = Math.min(0.45, rounding * 0.45)
+        const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]
+        const start = lerp(points[0], points[5], amount)
+        ctx.moveTo(start[0], start[1])
+        for (let k = 0; k < 6; k += 1) {
+          const current = points[k]
+          const end = lerp(current, points[(k + 1) % 6], amount)
+          ctx.quadraticCurveTo(current[0], current[1], end[0], end[1])
+        }
+        ctx.closePath()
+      }
+
+      const cols = Math.ceil(width / xStep) + 2
+      const rows = Math.ceil(height / yStep) + 2
+
+      for (let row = -1; row < rows; row += 1) {
+        // Pointy-top hexagons: stagger alternate ROWS by half a column.
+        // Staggering columns instead leaves neighbours unaligned.
+        const xShift = row % 2 !== 0 ? xStep / 2 : 0
+        for (let col = -1; col < cols; col += 1) {
+          const x = col * xStep + xShift
+          const y = row * yStep
 
           const waveShift = 1 + wave * 0.35 * Math.sin(t * 0.1 + col * 0.3 + row * 0.2)
           let brightness = 0
@@ -96,21 +148,31 @@ export default function HexagonBackground({
           }
 
           brightness = Math.min(1.25, brightness)
+          const points = vertices.map(([vx, vy]) => [
+            Math.round(x + vx) + snap,
+            Math.round(y + vy) + snap,
+          ])
 
-          ctx.beginPath()
-          for (let k = 0; k < 6; k += 1) {
-            const angle = (Math.PI / 180) * (60 * k - 90)
-            const px = Math.round(x + hexRadius * Math.cos(angle)) + 0.5
-            const py = Math.round(y + hexRadius * Math.sin(angle)) + 0.5
-            if (k === 0) ctx.moveTo(px, py)
-            else ctx.lineTo(px, py)
+          if (shareEdges) {
+            for (let k = 0; k < 6; k += 1) {
+              const a = points[k]
+              const b = points[(k + 1) % 6]
+              const forward = a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1])
+              const key = forward
+                ? `${a[0]},${a[1]}|${b[0]},${b[1]}`
+                : `${b[0]},${b[1]}|${a[0]},${a[1]}`
+              if (!edges.has(key)) edges.set(key, [a, b])
+            }
           }
-          ctx.closePath()
 
-          ctx.strokeStyle = outline
-          ctx.lineWidth = lineWidth
-          ctx.globalAlpha = outlineAlpha
-          ctx.stroke()
+          trace(points)
+
+          if (!shareEdges) {
+            ctx.strokeStyle = outline
+            ctx.lineWidth = lineWidth
+            ctx.globalAlpha = outlineAlpha
+            ctx.stroke()
+          }
 
           if (brightness > 0.02) {
             ctx.strokeStyle = glow
@@ -122,11 +184,25 @@ export default function HexagonBackground({
             ctx.lineWidth = lineWidth
             ctx.stroke()
 
-            ctx.globalAlpha = glowAlpha * 0.07 * brightness
-            ctx.fillStyle = glow
-            ctx.fill()
+            if (fill > 0) {
+              ctx.globalAlpha = glowAlpha * fill * brightness * 0.75
+              ctx.fillStyle = glow
+              ctx.fill()
+            }
           }
         }
+      }
+
+      if (shareEdges) {
+        ctx.strokeStyle = outline
+        ctx.lineWidth = lineWidth
+        ctx.globalAlpha = outlineAlpha
+        ctx.beginPath()
+        edges.forEach(([a, b]) => {
+          ctx.moveTo(a[0], a[1])
+          ctx.lineTo(b[0], b[1])
+        })
+        ctx.stroke()
       }
       ctx.globalAlpha = 1
     }
@@ -240,9 +316,9 @@ export default function HexagonBackground({
       if (reduced.removeEventListener) reduced.removeEventListener('change', sync)
       else reduced.removeListener(sync)
     }
-  }, [size, gap, lineWidth, lit, speed, wave, radius, opacity])
+  }, [size, gap, lineWidth, lit, speed, wave, radius, opacity, fill, intensity, rounding, fade])
 
-  const mask = 'radial-gradient(ellipse 85% 75% at 50% 40%, #000 25%, transparent 100%)'
+  const mask = MASKS[fade] ?? MASKS.radial
 
   return (
     <div
