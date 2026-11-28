@@ -63,7 +63,7 @@ export default function Landing() {
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search title, author or keyword"
               placeholder="Search title, author or keyword"
-              className="h-12 w-full rounded-full border-[0.094rem] border-white/40 bg-field/35 pl-12 pr-5 text-[0.9375rem] text-white placeholder:text-white/65 sm:h-13 sm:pl-13 sm:text-base"
+              className="h-12 w-full rounded-full border-[0.094rem] border-white/40 bg-field/35 pl-12 pr-5 text-[0.9375rem] text-white backdrop-blur-md placeholder:text-white/65 sm:h-13 sm:pl-13 sm:text-base"
             />
           </form>
           <Link
