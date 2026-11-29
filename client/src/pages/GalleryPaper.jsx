@@ -41,7 +41,7 @@ export default function GalleryPaper() {
 
   return (
     <div className="min-h-screen bg-page font-display text-fg">
-      <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
+      <div data-page-content className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
         <GalleryNavbar />
         <Link to="/gallery" className="mt-2 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] text-fg/85">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4.5" aria-hidden="true">

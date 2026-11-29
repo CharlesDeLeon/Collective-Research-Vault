@@ -417,8 +417,9 @@ input[type="password"]::-webkit-textfield-decoration-container {
   pointer-events: none;
 }
 
-/* Route transition. Persistent chrome (navbar, sidebar) is excluded so it
-   never moves or fades while the page content enters. */
+/* Route transition. Pages opt in by marking their content with
+   `data-page-content`. Persistent chrome (navbar, sidebar, mobile nav) is
+   never marked, so it stays completely still while the page enters. */
 @keyframes page-in {
   from {
     opacity: 0;
@@ -430,18 +431,39 @@ input[type="password"]::-webkit-textfield-decoration-container {
   }
 }
 
-.page-transition > div:has(> header) > :not(header),
-.page-transition > div > div:has(> header) > :not(header),
-.page-transition > div:has(> aside) > :not(aside),
-.page-transition > div:not(:has(header)):not(:has(aside)) > * {
-  animation: page-in 240ms ease-out both;
+.page-transition [data-page-content] > :not(header):not(aside):not([data-page-chrome]) {
+  animation: page-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Safety net for a page that has not opted in yet. */
+.page-transition > div:not([data-page-content]):not(:has([data-page-content])) > :not(header):not(aside) {
+  animation: page-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Gallery nav link — plays once each time a link becomes the selection. */
+@keyframes nav-select {
+  0% {
+    transform: scale(0.94);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-link) 45%, transparent);
+  }
+  60% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-link) 0%, transparent);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.nav-link-selected {
+  animation: nav-select 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-transition > div:has(> header) > :not(header),
-  .page-transition > div > div:has(> header) > :not(header),
-  .page-transition > div:has(> aside) > :not(aside),
-  .page-transition > div:not(:has(header)):not(:has(aside)) > * {
+  .page-transition [data-page-content] > :not(header):not(aside):not([data-page-chrome]),
+  .page-transition > div:not([data-page-content]):not(:has([data-page-content])) > :not(header):not(aside),
+  .nav-link-selected {
     animation: none;
   }
 }

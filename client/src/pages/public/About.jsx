@@ -13,7 +13,7 @@ export default function About() {
   const { contactEmail, contactOffice } = SITE_INFO
   return (
     <div className="min-h-screen bg-linear-to-br from-navy-900 to-navy-500 font-display text-white">
-      <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
+      <div data-page-content className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
         <GalleryNavbar />
         <div className="mx-auto max-w-5xl">
         <h1 className="mb-0 mt-6 text-[1.75rem] font-semibold leading-tight sm:text-[2.5rem]">About CORE-V</h1>

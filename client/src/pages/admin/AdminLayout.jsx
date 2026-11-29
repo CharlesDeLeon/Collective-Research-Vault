@@ -48,7 +48,7 @@ export default function AdminLayout() {
                 </button>
               </div>
             </div>
-            <main className="mt-6 lg:mt-0">
+            <main data-page-content className="mt-6 lg:mt-0">
               <Outlet />
             </main>
           </div>

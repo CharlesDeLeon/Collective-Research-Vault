@@ -45,7 +45,7 @@ export default function Landing() {
         size={34}
         speed={1.2}
       />
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 sm:px-8">
+      <div data-page-content className="relative z-10 mx-auto max-w-7xl px-4 pb-16 sm:px-8">
         <GalleryNavbar />
 
         <section className="pb-4 pt-8 sm:pt-14">

@@ -56,7 +56,7 @@ const Login = () => {
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-navy-900 font-display text-white antialiased lg:flex-row">
+    <div data-page-content className="flex min-h-screen w-full flex-col bg-navy-900 font-display text-white antialiased lg:flex-row">
       <section className="relative h-72 w-full overflow-hidden bg-linear-to-br/srgb from-navy-900 to-navy-500 lg:h-screen lg:w-[58%]">
         <div className="absolute -left-24 -top-24 size-[28rem] rounded-full bg-navy-500/30 blur-3xl" />
         <div className="belt-dots absolute inset-0 opacity-60" />

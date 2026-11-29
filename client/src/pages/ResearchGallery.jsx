@@ -14,7 +14,7 @@ export default function ResearchGallery() {
 
   return (
     <div className="min-h-screen bg-page font-display text-fg">
-      <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
+      <div data-page-content className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
         <GalleryNavbar />
 
         <section className="pb-2 pt-4 sm:pt-6">

@@ -110,7 +110,7 @@ export default function GalleryNavbar() {
                 const on = isActive || (l.also && pathname.startsWith(l.also))
                 return `${item} ${
                   on
-                    ? 'border-link bg-link/10 font-semibold text-link'
+                    ? 'nav-link-selected border-link bg-link/10 font-semibold text-link'
                     : 'border-transparent text-fg/85 hover:bg-fg/10'
                 }`
               }}

@@ -148,7 +148,7 @@ export default function Sidebar({ user, onLogout, navItems = STUDENT_NAV, roleLa
 export function MobileNav({ onOpenMenu }) {
   return (
     <div className="flex items-center justify-between font-display lg:hidden">
-      <Link to="/" className="flex items-center gap-2" aria-label="Home">
+      <Link to="/" className="flex items-center gap-2" aria-label="CORE V home">
         <Logo className="size-10 sm:size-11 shrink-0 text-gold" />
         <span className="text-lg font-bold tracking-wide">
           CORE <span className="text-gold">V</span>
@@ -212,7 +212,7 @@ export function MobileDrawer({
         className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col overflow-hidden border-r border-white/10 bg-navy-900 p-5 shadow-2xl shadow-black/40"
       >
         <div className="flex shrink-0 items-center justify-between pb-6">
-          <Link to="/" onClick={onClose} className="flex items-center gap-2" aria-label="Home">
+          <Link to="/" onClick={onClose} className="flex items-center gap-2" aria-label="CORE V home">
             <Logo className="size-10 sm:size-11 shrink-0 text-gold" />
             <span className="text-lg font-bold tracking-wide">
               CORE <span className="text-gold">V</span>
