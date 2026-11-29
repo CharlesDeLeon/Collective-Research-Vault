@@ -422,10 +422,10 @@ input[type="password"]::-webkit-textfield-decoration-container {
 /* Route transition. Pages opt in by marking their content with
    `data-page-content`. Persistent chrome (navbar, sidebar, mobile nav) is
    never marked, so it stays completely still while the page enters. */
-@keyframes page-in {
+@keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(0.5rem);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -433,13 +433,13 @@ input[type="password"]::-webkit-textfield-decoration-container {
   }
 }
 
-.page-transition [data-page-content] > :not(header):not(aside):not([data-page-chrome]) {
-  animation: page-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.animate-fade-in {
+  animation: fadeIn 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Safety net for a page that has not opted in yet. */
-.page-transition > div:not([data-page-content]):not(:has([data-page-content])) > :not(header):not(aside) {
-  animation: page-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.page-transition [data-page-content] > :not(header):not(aside):not([data-page-chrome]),
+.page-transition > div:not([data-page-content]):not(:has([data-page-content])) > :not(header):not(aside):not([data-page-chrome]) {
+  animation: fadeIn 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* React Bits integration styles. */
@@ -683,8 +683,9 @@ input[type="password"]::-webkit-textfield-decoration-container {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
   .page-transition [data-page-content] > :not(header):not(aside):not([data-page-chrome]),
-  .page-transition > div:not([data-page-content]):not(:has([data-page-content])) > :not(header):not(aside),
+  .page-transition > div:not([data-page-content]):not(:has([data-page-content])) > :not(header):not(aside):not([data-page-chrome]),
   .overlay-motion,
   .dialog-motion,
   .sheet-motion,

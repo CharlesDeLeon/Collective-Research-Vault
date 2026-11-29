@@ -6,6 +6,7 @@ import FeaturedRow from '../components/gallery/FeaturedRow'
 import FilterFields from '../components/gallery/FilterFields'
 import FilterSheet from '../components/gallery/FilterSheet'
 import { SearchIcon, CloseIcon } from '../components/dashboard/icons'
+import SplitText from '../components/reactbits/SplitText'
 
 export default function ResearchGallery() {
   const g = useResearchGallery()
@@ -18,9 +19,23 @@ export default function ResearchGallery() {
         <GalleryNavbar />
 
         <section className="pb-2 pt-4 sm:pt-6">
-          <h1 className="m-0 text-[1.625rem] font-semibold leading-tight text-heading sm:text-4xl">
-            Finished research from our students
-          </h1>
+          <SplitText
+            tag="h1"
+            text="Finished research from our students"
+            className="m-0 text-[1.625rem] font-semibold leading-tight text-heading sm:text-4xl"
+            effect="rise"
+            splitType="words"
+            trigger="load"
+            delay={28}
+            duration={1.1}
+            staggerFrom="start"
+            hoverEffect="none"
+            loop={false}
+            mask
+            threshold={0.1}
+            rootMargin="-100px"
+            textAlign="left"
+          />
           <p className="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-fg/80 sm:mt-3 sm:text-[1.0625rem]">
             Browse published theses and capstone projects. No account needed.
           </p>

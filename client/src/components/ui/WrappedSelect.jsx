@@ -150,7 +150,7 @@ export default function WrappedSelect({
     className || `border ${error || invalid ? 'border-danger' : 'border-select-line'} bg-select-bg px-3 py-2.5 text-input-fg`
 
   return (
-    <div ref={box} className={`min-w-0 ${wrapperClassName}`}>
+    <div ref={box} className={`relative min-w-0 ${open ? 'z-30' : ''} ${wrapperClassName}`}>
       {label && (
         <label htmlFor={uid} className={labelClassName}>
           {label}

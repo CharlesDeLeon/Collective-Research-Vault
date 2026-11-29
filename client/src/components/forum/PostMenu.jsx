@@ -78,7 +78,7 @@ export default function PostMenu({ items, label = 'More actions' }) {
   if (visible.length === 0) return null
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className={`relative ${open ? 'z-30' : ''}`}>
       <button
         type="button"
         onClick={() => {

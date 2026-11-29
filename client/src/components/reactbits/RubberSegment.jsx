@@ -51,6 +51,7 @@ export default function RubberSegment({
   textColor = '#fafafa',
   activeTextColor = '#18181b',
   size = 'md',
+  height,
   radius = 10,
   inset = 3,
   equalSlots = true,
@@ -59,6 +60,7 @@ export default function RubberSegment({
   speed = 1,
   glide = 75,
   draggable = true,
+  staticSelection = false,
   disabled = false,
   className = '',
   'aria-label': ariaLabel = 'Segmented control',
@@ -68,6 +70,7 @@ export default function RubberSegment({
   const current = value !== undefined ? value : inner
   const index = Math.max(0, list.findIndex((item) => item.value === current))
   const reduce = useReducedMotion()
+  const isDraggable = draggable && !staticSelection && !disabled
 
   const trackRef = useRef(null)
   const itemRefs = useRef([])
@@ -120,7 +123,7 @@ export default function RubberSegment({
     if (typeof document !== 'undefined' && document.fonts) document.fonts.ready.then(measure)
     return () => observer.disconnect()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listKey, size, inset, equalSlots])
+  }, [listKey, size, height, inset, equalSlots])
 
   useEffect(() => {
     if (!drag.current && committed.current !== index) {
@@ -196,14 +199,14 @@ export default function RubberSegment({
       // Pointer capture is not available in every environment.
     }
     const x = localX(e)
-    const onThumb = draggable && x >= edgeL.get() && x <= edgeR.get()
+    const onThumb = isDraggable && x >= edgeL.get() && x <= edgeR.get()
     drag.current = { id: e.pointerId, x0: x, slot: i, onThumb, live: false, offset: 0, w: 0, hist: [[e.timeStamp, x]] }
     if (onThumb) {
       clearTimeout(handoff.current)
       gen.current += 1
       edgeL.stop()
       edgeR.stop()
-    } else if (!reduce) {
+    } else if (!reduce && !staticSelection) {
       e.currentTarget.dataset.pressed = ''
     }
   }
@@ -258,7 +261,8 @@ export default function RubberSegment({
       if (Math.abs(x - d.x0) <= SLOP && d.slot !== committed.current) {
         const from = committed.current
         commit(d.slot)
-        travel(from, d.slot)
+        if (staticSelection) jumpTo(d.slot)
+        else travel(from, d.slot)
       }
       return
     }
@@ -267,7 +271,7 @@ export default function RubberSegment({
     let to = nearestSlot(slots.current, (edgeL.get() + edgeR.get()) / 2 + project(v, glide))
     if (flick && to === committed.current) to = clamp(to + Math.sign(v), 0, list.length - 1)
     commit(to)
-    if (reduce) jumpTo(to)
+    if (reduce || staticSelection) jumpTo(to)
     else land(to, v, flick, flick)
   }
 
@@ -297,6 +301,7 @@ export default function RubberSegment({
   }
 
   const preset = SIZES[size] || SIZES.md
+  const trackHeight = height ?? preset.height
 
   return (
     <div
@@ -305,7 +310,8 @@ export default function RubberSegment({
       aria-label={ariaLabel}
       aria-disabled={disabled || undefined}
       data-equal={equalSlots ? '' : undefined}
-      data-draggable={draggable && !disabled ? '' : undefined}
+      data-draggable={isDraggable ? '' : undefined}
+      data-static={staticSelection ? '' : undefined}
       className={`rubber-segment${className ? ` ${className}` : ''}`}
       style={{
         '--rs-track': trackColor,
@@ -315,7 +321,7 @@ export default function RubberSegment({
         '--rs-radius': `${radius}px`,
         '--rs-inset': `${inset}px`,
         '--rs-thumb-radius': `${thumbRadius}px`,
-        '--rs-h': `${preset.height}px`,
+        '--rs-h': `${trackHeight}px`,
         '--rs-font': `${preset.font}px`,
         '--rs-pad': `${preset.pad}px`,
         '--rs-min': `${preset.min}px`,

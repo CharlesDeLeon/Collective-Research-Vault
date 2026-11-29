@@ -7,7 +7,7 @@ import { ChevronDownIcon, LogoutIcon, UserIcon } from '../dashboard/icons'
 
 const focus =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
-const trigger = `inline-flex min-h-12 items-center gap-2.5 rounded-full border-[0.094rem] border-control-line-soft bg-surface py-0 pl-1.5 pr-1.5 text-[0.9375rem] text-fg transition-colors hover:bg-surface-hover sm:pr-3 ${focus}`
+const trigger = `inline-flex h-11 items-center gap-2.5 rounded-full border-[0.094rem] border-control-line-soft bg-surface py-0 pl-1.5 pr-1.5 text-[0.9375rem] text-fg transition-colors hover:bg-surface-hover sm:pr-3 ${focus}`
 const row = `flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[0.9375rem] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus`
 
 export default function GalleryUserControls({ user }) {
@@ -39,7 +39,7 @@ export default function GalleryUserControls({ user }) {
   return (
     <div
       ref={rootRef}
-      className="relative"
+      className={`relative ${open ? 'z-50' : ''}`}
       onBlur={(e) => {
         if (!rootRef.current?.contains(e.relatedTarget)) setOpen(false)
       }}
