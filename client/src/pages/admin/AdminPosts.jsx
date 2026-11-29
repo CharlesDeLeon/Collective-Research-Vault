@@ -5,6 +5,8 @@ import useDebouncedValue from '../../hooks/useDebouncedValue'
 import { glass, STATUS_STYLES } from '../../components/dashboard/constants'
 import { SearchIcon } from '../../components/dashboard/icons'
 import Select, { Option } from '../../components/ui/Select'
+import GroupSelect from '../../components/group/GroupSelect'
+import WrappedSelect from '../../components/ui/WrappedSelect'
 import ConfirmModal from '../../components/ui/ConfirmModal'
 import StatusPill from '../../components/dashboard/StatusPill'
 import RoleBadge from '../../components/forum/RoleBadge'
@@ -151,14 +153,19 @@ export default function AdminPosts() {
             />
           </label>
           <div className="-mt-1">
-            <Select value={groupId} onChange={change(setGroupId)} aria-label="Filter by group" className="border-white/20">
-              <Option value="">All groups</Option>
-              {groups.map((g) => (
-                <Option key={g.group_id} value={String(g.group_id)}>
-                  {g.group_name}
-                </Option>
-              ))}
-            </Select>
+            <GroupSelect
+              groups={groups}
+              value={groupId}
+              onChange={(id) => {
+                setGroupId(id)
+                setPage(1)
+              }}
+              getId={(g) => g.group_id}
+              getName={(g) => g.group_name}
+              placeholder="All groups"
+              ariaLabel="Filter by group"
+              className="border border-white/20 bg-select-bg px-3 py-2.5 text-input-fg"
+            />
           </div>
           <div className="-mt-1">
             <Select value={flair} onChange={change(setFlair)} aria-label="Filter by flair" className="border-white/20">
@@ -192,18 +199,21 @@ export default function AdminPosts() {
           </div>
           <div>
             <span className="text-xs font-semibold uppercase tracking-wide text-white/55">Author</span>
-            <Select
+            <WrappedSelect
+              items={authors}
               value={author}
-              onChange={change(setAuthor)}
-              aria-label="Filter by author"
+              onChange={(id) => {
+                setAuthor(id)
+                setPage(1)
+              }}
+              getItemId={(a) => a.id}
+              getItemLabel={(a) => a.name}
+              placeholder="All authors"
+              ariaLabel="Filter by author"
               disabled={!backendSupport.adminPostFilters || authors.length === 0}
-              className="border-white/20"
-            >
-              <Option value="">All authors</Option>
-              {authors.map((a) => (
-                <Option key={a.id} value={String(a.id)}>{a.name}</Option>
-              ))}
-            </Select>
+              wrapperClassName="mt-1"
+              className="border border-white/20 bg-select-bg px-3 py-2.5 text-input-fg"
+            />
           </div>
           <div>
             <span className="text-xs font-semibold uppercase tracking-wide text-white/55">Visibility</span>

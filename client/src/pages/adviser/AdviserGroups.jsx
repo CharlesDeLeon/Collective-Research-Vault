@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState, useCallback } from 'react'
+import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   listMyGroups,
@@ -46,6 +47,7 @@ export default function AdviserGroups() {
   const [membersLoading, setMembersLoading] = useState(false)
   const [memberSearch, setMemberSearch] = useState('')
   const [memberResults, setMemberResults] = useState([])
+  const modalRef = useRef(null)
 
   const fetchGroups = useCallback(async () => {
     setLoading(true)
@@ -112,7 +114,7 @@ export default function AdviserGroups() {
     }
   }, [toast])
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     setModalOpen(false)
     setEditTarget(null)
     setForm(EMPTY_FORM)
@@ -121,7 +123,24 @@ export default function AdviserGroups() {
     setFormAdviserName('')
     setModalMembers([])
     setMembersLoading(false)
-  }
+  }, [])
+
+  useEffect(() => {
+    if (!modalOpen) return undefined
+    const previous = document.activeElement
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    modalRef.current?.querySelector('input:not([readonly]), textarea')?.focus()
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeModal()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = overflow
+      if (previous instanceof HTMLElement) previous.focus()
+    }
+  }, [modalOpen, closeModal])
 
   useEffect(() => {
     const targetId = searchParams.get('edit')
@@ -324,9 +343,17 @@ export default function AdviserGroups() {
         </div>
       )}
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm">
+      {modalOpen &&
+        createPortal(
+        <div
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closeModal()
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm"
+        >
           <div
+            ref={modalRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={editTarget ? 'Edit group' : 'Create group'}
@@ -516,7 +543,8 @@ export default function AdviserGroups() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )

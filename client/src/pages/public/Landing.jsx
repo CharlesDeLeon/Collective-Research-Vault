@@ -53,7 +53,7 @@ export default function Landing() {
             The vault for our students’ research
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
-            Read titles, abstracts and citations of finished theses and capstone projects. No account needed.
+            Read titles, research overviews and citations of finished theses and capstone projects. No account needed.
           </p>
           <form onSubmit={submit} className="relative mt-6 max-w-2xl sm:mt-8">
             <SearchIcon className="pointer-events-none absolute left-4 top-3.5 size-5 text-white/75 sm:left-5 sm:top-4" />

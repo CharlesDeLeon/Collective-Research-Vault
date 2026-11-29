@@ -216,11 +216,11 @@ export default function PaperDetail() {
 
           <section aria-labelledby="abstract-heading">
             <div id="abstract-heading">
-              <SectionHeading icon={DocIcon} title="Abstract" />
+              <SectionHeading icon={DocIcon} title="Research Overview" />
             </div>
             <div className={`${glass} p-4 sm:p-6`}>
               <p className="m-0 whitespace-pre-line wrap-break-word text-sm leading-relaxed text-white/90">
-                {paper.abstract || 'No abstract provided.'}
+                {paper.abstract || 'No research overview provided.'}
               </p>
               {paper.keywords?.length > 0 && (
                 <ul className="m-0 mt-4 flex list-none flex-wrap gap-2 border-t border-white/10 p-0 pt-4">

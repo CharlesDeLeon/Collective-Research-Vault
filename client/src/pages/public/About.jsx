@@ -19,7 +19,7 @@ export default function About() {
         <h1 className="mb-0 mt-6 text-[1.75rem] font-semibold leading-tight sm:text-[2.5rem]">About CORE-V</h1>
         <p className="mb-0 mt-4 max-w-3xl text-base leading-[1.75] text-white/90">
           CORE-V is the Collective Research Vault: a place where senior high school research is kept, reviewed by
-          advisers and shared with readers. Anyone can browse titles, abstracts and keywords. Full papers are shared
+          advisers and shared with readers. Anyone can browse titles, research overviews and keywords. Full papers are shared
           only with the authors’ permission.
         </p>
 

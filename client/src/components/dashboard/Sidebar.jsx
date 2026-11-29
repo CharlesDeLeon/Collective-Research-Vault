@@ -6,7 +6,8 @@ import ProfileTrigger from '../profile/ProfileTrigger'
 import { ROUTES } from './constants'
 import Logo from '../Logo'
 import ThemeToggle from '../gallery/ThemeToggle'
-import { HomeIcon, UsersIcon, BookIcon, BellIcon, PlusIcon, DocIcon, CommentIcon, UserIcon, FilterIcon, FlagIcon, AlertIcon, CloseIcon, MenuIcon } from './icons'
+import GalleryNavLink from '../gallery/GalleryNavLink'
+import { HomeIcon, UsersIcon, BookIcon, BellIcon, PlusIcon, DocIcon, CommentIcon, UserIcon, FilterIcon, FlagIcon, AlertIcon, CloseIcon, MenuIcon, LogoutIcon } from './icons'
 
 export const STUDENT_NAV = [
   { label: 'Home', to: ROUTES.home, icon: HomeIcon, end: true },
@@ -14,7 +15,6 @@ export const STUDENT_NAV = [
   { label: 'My Papers', to: ROUTES.myPapers, icon: DocIcon },
   { label: 'My Access', to: '/student/access', icon: BookIcon },
   { label: 'Groups', to: ROUTES.groups, icon: UsersIcon },
-  { label: 'Gallery', to: ROUTES.gallery, icon: BookIcon },
   { label: 'Notifications', to: ROUTES.history, icon: BellIcon },
 ]
 
@@ -35,7 +35,6 @@ export const PANELIST_NAV = [
   { label: 'Dashboard', to: '/panelist/dashboard', icon: HomeIcon, end: true },
   { label: 'Groups', to: '/panelist/groups', icon: UsersIcon },
   { label: 'Forum', to: '/panelist/forum', icon: CommentIcon },
-  { label: 'Gallery', to: '/gallery', icon: BookIcon },
   { label: 'Notifications', to: '/panelist/notifications', icon: BellIcon },
   { label: 'Profile', to: '/panelist/profile', icon: UserIcon },
 ]
@@ -50,6 +49,8 @@ const initials = (name = '') =>
 
 const itemBase =
   'flex items-center gap-3 rounded-2xl border border-white/10 px-4 py-3 text-[0.9375rem] transition-colors'
+const logoutButton =
+  'grid size-9 shrink-0 place-items-center rounded-xl border-2 border-red-400/30 text-red-300 transition hover:bg-red-500/10 hover:text-red-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300'
 
 const linkCls = ({ isActive }) =>
   `${itemBase} ${
@@ -58,6 +59,9 @@ const linkCls = ({ isActive }) =>
       : 'text-white/75 hover:bg-white/5 hover:text-white'
   }`
 
+const isNavActive = ({ isActive, to, pathname }) =>
+  isActive || (to === ROUTES.myPapers && pathname.startsWith(ROUTES.upload))
+
 export default function Sidebar({ user, onLogout, navItems = STUDENT_NAV, roleLabel = 'Student', showComposer = true, profileTo = ROUTES.profile }) {
   const name = user?.name ?? user?.full_name ?? 'Student'
   const { pathname } = useLocation()
@@ -65,8 +69,8 @@ export default function Sidebar({ user, onLogout, navItems = STUDENT_NAV, roleLa
   const onForum = pathname.startsWith(ROUTES.forum)
 
   return (
-    <aside className="scrollbar-none sticky top-6 hidden h-[calc(100dvh-3rem)] w-64 shrink-0 self-start flex-col overflow-y-auto rounded-3xl border border-white/10 bg-panel p-6 font-display shadow-lg shadow-black/20 backdrop-blur-sm lg:flex xl:w-72">
-      <div className="flex items-center gap-3 pb-10 pt-1">
+    <aside className="sticky top-6 hidden h-[calc(100dvh-3rem)] w-64 shrink-0 self-start flex-col overflow-hidden rounded-3xl border border-white/10 bg-panel p-6 font-display shadow-lg shadow-black/20 backdrop-blur-sm lg:flex xl:w-72">
+      <div className="flex shrink-0 items-center gap-3 pb-10 pt-1">
         <Logo className="size-10 sm:size-11 shrink-0 text-gold" />
         <span className="text-2xl font-bold tracking-wide">
           CORE <span className="text-gold">V</span>
@@ -74,7 +78,7 @@ export default function Sidebar({ user, onLogout, navItems = STUDENT_NAV, roleLa
         <ThemeToggle className="ml-auto" />
       </div>
 
-      <nav className="flex flex-col gap-1.5">
+      <nav className="scrollbar-none flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pb-1">
         {navItems.map(({ label, to, icon: Icon, end, disabled }) =>
           disabled ? (
             <span
@@ -91,9 +95,7 @@ export default function Sidebar({ user, onLogout, navItems = STUDENT_NAV, roleLa
               key={to}
               to={to}
               end={end}
-              className={({ isActive }) =>
-                linkCls({ isActive: isActive || (to === ROUTES.myPapers && pathname.startsWith(ROUTES.upload)) })
-              }
+              className={({ isActive }) => linkCls({ isActive: isNavActive({ isActive, to, pathname }) })}
             >
               <Icon className="size-5" />
               {label}
@@ -102,7 +104,7 @@ export default function Sidebar({ user, onLogout, navItems = STUDENT_NAV, roleLa
         )}
       </nav>
 
-      <div className="mt-auto pt-6">
+      <div className="shrink-0 pt-2">
         {showComposer && onForum && (
           <button
             type="button"
@@ -115,22 +117,27 @@ export default function Sidebar({ user, onLogout, navItems = STUDENT_NAV, roleLa
             Add New Post
           </button>
         )}
-        <ProfileTrigger to={profileTo} className="flex w-full items-center gap-3 rounded-2xl px-1 py-1 text-left transition hover:bg-white/5">
-          <div className="grid size-10 shrink-0 place-items-center rounded-full bg-gold text-sm font-bold text-ink">
-            {initials(name)}
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{name}</p>
-            <p className="text-xs text-white/50">{roleLabel}</p>
-          </div>
-        </ProfileTrigger>
-        <button
-          type="button"
-          onClick={onLogout}
-          className="mt-4 w-full rounded-xl border border-white/15 py-2 text-xs font-semibold text-white/70 transition hover:border-white/30 hover:text-white"
-        >
-          Logout
-        </button>
+        <GalleryNavLink />
+        <div className="mt-4 flex items-center gap-2">
+          <ProfileTrigger to={profileTo} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-1 py-1 text-left transition hover:bg-white/5">
+            <div className="grid size-10 shrink-0 place-items-center rounded-full bg-gold text-sm font-bold text-ink">
+              {initials(name)}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">{name}</p>
+              <p className="text-xs text-white/50">{roleLabel}</p>
+            </div>
+          </ProfileTrigger>
+          <button
+            type="button"
+            onClick={onLogout}
+            aria-label="Log out"
+            title="Log out"
+            className={logoutButton}
+          >
+            <LogoutIcon className="size-4" />
+          </button>
+        </div>
       </div>
     </aside>
   )
@@ -171,6 +178,7 @@ export function MobileDrawer({
   homeTo = ROUTES.home,
 }) {
   const closeRef = useRef(null)
+  const { pathname } = useLocation()
 
   useEffect(() => {
     if (!open) return undefined
@@ -192,7 +200,6 @@ export function MobileDrawer({
   if (!open) return null
 
   const name = user?.name ?? user?.full_name ?? 'Student'
-  const hasGallery = navItems.some((item) => item.to === ROUTES.gallery)
 
   return createPortal(
     <div className="fixed inset-0 z-50 font-display text-white lg:hidden">
@@ -201,9 +208,9 @@ export function MobileDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Navigation"
-        className="scrollbar-none absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col overflow-y-auto border-r border-white/10 bg-navy-900 p-5 shadow-2xl shadow-black/40"
+        className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col overflow-hidden border-r border-white/10 bg-navy-900 p-5 shadow-2xl shadow-black/40"
       >
-        <div className="flex items-center justify-between pb-6">
+        <div className="flex shrink-0 items-center justify-between pb-6">
           <NavLink to={homeTo} end onClick={onClose} className="flex items-center gap-2" aria-label="Home">
             <Logo className="size-10 sm:size-11 shrink-0 text-gold" />
             <span className="text-lg font-bold tracking-wide">
@@ -221,7 +228,7 @@ export function MobileDrawer({
           </button>
         </div>
 
-        <nav className="flex flex-col gap-1.5">
+        <nav className="scrollbar-none flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pb-1">
           {navItems.map(({ label, to, icon: Icon, end, disabled }) =>
             disabled ? (
               <span key={label} aria-disabled="true" title="Coming soon" className={`${itemBase} cursor-not-allowed text-white/30`}>
@@ -229,44 +236,49 @@ export function MobileDrawer({
                 {label}
               </span>
             ) : (
-              <NavLink key={to} to={to} end={end} onClick={onClose} className={({ isActive }) => linkCls({ isActive })}>
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                onClick={onClose}
+                className={({ isActive }) => linkCls({ isActive: isNavActive({ isActive, to, pathname }) })}
+              >
                 <Icon className="size-5" />
                 {label}
               </NavLink>
             )
           )}
-          {!hasGallery && (
-            <NavLink to={ROUTES.gallery} onClick={onClose} className={({ isActive }) => linkCls({ isActive })}>
-              <BookIcon className="size-5" />
-              Gallery
-            </NavLink>
-          )}
         </nav>
 
-        <div className="mt-auto pt-6">
-          <NavLink
-            to={profileTo}
-            onClick={onClose}
-            className="flex items-center gap-3 rounded-2xl px-1 py-1 text-left transition hover:bg-white/5"
-          >
-            <div className="grid size-10 shrink-0 place-items-center rounded-full bg-gold text-sm font-bold text-ink">
-              {initials(name)}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{name}</p>
-              <p className="text-xs text-white/50">{roleLabel}</p>
-            </div>
-          </NavLink>
-          <button
-            type="button"
-            onClick={() => {
-              onClose()
-              onLogout?.()
-            }}
-            className="mt-4 w-full rounded-xl border border-white/15 py-2 text-xs font-semibold text-white/70 transition hover:border-white/30 hover:text-white"
-          >
-            Logout
-          </button>
+        <div className="shrink-0 pt-2">
+          <GalleryNavLink onClick={onClose} />
+          <div className="mt-4 flex items-center gap-2">
+            <NavLink
+              to={profileTo}
+              onClick={onClose}
+              className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-1 py-1 text-left transition hover:bg-white/5"
+            >
+              <div className="grid size-10 shrink-0 place-items-center rounded-full bg-gold text-sm font-bold text-ink">
+                {initials(name)}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{name}</p>
+                <p className="text-xs text-white/50">{roleLabel}</p>
+              </div>
+            </NavLink>
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                onLogout?.()
+              }}
+              aria-label="Log out"
+              title="Log out"
+              className={logoutButton}
+            >
+              <LogoutIcon className="size-4" />
+            </button>
+          </div>
         </div>
       </aside>
     </div>,

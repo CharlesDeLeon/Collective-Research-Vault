@@ -92,16 +92,6 @@ function UnpublishModal({ title, busy, error, onConfirm, onClose }) {
           {error}
         </p>
       )}
-      <label className="mt-4 flex items-center gap-2 px-1">
-        <input
-          type="checkbox"
-          checked={featured}
-          onChange={(e) => onToggleFeatured(e.target.checked)}
-          disabled={busy}
-          className="size-4 rounded border-white/30 bg-white/5"
-        />
-        <span className="text-sm text-white/80">Feature this paper on the gallery</span>
-      </label>
       <div className="mt-6 grid grid-cols-2 gap-3">
         <button
           type="button"
@@ -131,7 +121,7 @@ function PublishModal({ paper, citation, consentAt, featured, onToggleFeatured, 
       </p>
       <div className="mt-4 space-y-3 rounded-xl border border-white/10 bg-white/[0.04] p-4">
         <p className="m-0 wrap-break-word text-base font-semibold leading-snug">{paper.title}</p>
-        <p className="m-0 line-clamp-4 wrap-break-word text-sm text-white/70">{paper.abstract || 'No abstract provided.'}</p>
+        <p className="m-0 line-clamp-4 wrap-break-word text-sm text-white/70">{paper.abstract || 'No research overview provided.'}</p>
         <p className="m-0 wrap-break-word text-xs text-white/60">
           {[paper.authors, paper.strand || paper.program, paper.school_year].filter(Boolean).join(' · ')}
         </p>
@@ -472,9 +462,9 @@ export default function AdviserReview() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="min-w-0 space-y-6">
           <div className={`${glass} p-5 sm:p-6`}>
-            <h2 className="mb-3 mt-0 text-lg font-bold">Abstract</h2>
+            <h2 className="mb-3 mt-0 text-lg font-bold">Research Overview</h2>
             <p className="m-0 wrap-break-word whitespace-pre-line text-sm leading-relaxed text-white/90">
-              {paper.abstract || 'No abstract provided.'}
+              {paper.abstract || 'No research overview provided.'}
             </p>
             {!backendSupport.adviserAbstractEdit && <p className="mb-0 mt-3 text-xs text-white/50">{unsupportedNote.adviserAbstractEdit}</p>}
             {paper.keywords && (

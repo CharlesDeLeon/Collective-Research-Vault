@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import ModalShell from '../ui/ModalShell'
-import Select, { Option } from '../ui/Select'
+import WrappedSelect from '../ui/WrappedSelect'
 import { UsersIcon } from '../dashboard/icons'
 import { apiMessage, listAdvisers, updateAdminGroup } from '../../services/adminService'
 
@@ -62,14 +62,17 @@ export default function ReassignAdviserModal({ group, onClose, onDone }) {
           ) : advisers.length === 0 ? (
             <p className="mt-2 text-sm text-warn-ink">No accounts have the Adviser role yet.</p>
           ) : (
-            <Select value={adviserId} onChange={(e) => setAdviserId(e.target.value)} aria-label="New adviser" className="border-white/20">
-              <Option value="">Choose an adviser</Option>
-              {advisers.map((a) => (
-                <Option key={a.user_id} value={String(a.user_id)}>
-                  {a.name}{a.email ? ` · ${a.email}` : ''}
-                </Option>
-              ))}
-            </Select>
+            <WrappedSelect
+              items={advisers}
+              value={adviserId}
+              onChange={setAdviserId}
+              getItemId={(a) => a.user_id}
+              getItemLabel={(a) => `${a.name ?? ''}${a.email ? ` · ${a.email}` : ''}`}
+              placeholder="Choose an adviser"
+              ariaLabel="New adviser"
+              wrapperClassName="mt-1"
+              className="border border-white/20 bg-select-bg px-3 py-2.5 text-input-fg"
+            />
           )}
         </div>
         {error && <p role="alert" className="m-0 wrap-break-word text-sm text-danger-ink">{error}</p>}

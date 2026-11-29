@@ -63,7 +63,7 @@ export default function ConsentCard({ paper, onChange }) {
         </div>
 
         <p className="mb-0 mt-3 text-xs leading-relaxed text-white/60">
-          If your adviser publishes this paper, the public will see its title, abstract, citation and details
+          If your adviser publishes this paper, the public will see its title, research overview, citation and details
           (authors, keywords, strand, section, school year and adviser). The full paper stays private until your
           adviser approves an access request.
         </p>
