@@ -22,7 +22,7 @@ export default function PanelistLayout() {
             profileTo="/panelist/profile"
           />
           <div className="min-w-0 flex-1">
-            <MobileNav homeTo="/panelist/dashboard" onOpenMenu={() => setMenuOpen(true)} />
+            <MobileNav onOpenMenu={() => setMenuOpen(true)} />
             <main className="mt-6 lg:mt-0">
               <Outlet />
             </main>
@@ -36,7 +36,6 @@ export default function PanelistLayout() {
           navItems={PANELIST_NAV}
           roleLabel="Panelist"
           profileTo="/panelist/profile"
-          homeTo="/panelist/dashboard"
         />
       </ForumProvider>
     </ToastProvider>

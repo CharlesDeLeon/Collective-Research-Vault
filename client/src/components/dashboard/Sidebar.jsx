@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import useForum from '../../context/useForum'
 import ProfileTrigger from '../profile/ProfileTrigger'
 import { ROUTES } from './constants'
@@ -71,10 +71,12 @@ export default function Sidebar({ user, onLogout, navItems = STUDENT_NAV, roleLa
   return (
     <aside className="sticky top-6 hidden h-[calc(100dvh-3rem)] w-64 shrink-0 self-start flex-col overflow-hidden rounded-3xl border border-white/10 bg-panel p-6 font-display shadow-lg shadow-black/20 backdrop-blur-sm lg:flex xl:w-72">
       <div className="flex shrink-0 items-center gap-3 pb-10 pt-1">
-        <Logo className="size-10 sm:size-11 shrink-0 text-gold" />
-        <span className="text-2xl font-bold tracking-wide">
-          CORE <span className="text-gold">V</span>
-        </span>
+        <Link to="/" aria-label="CORE V home" className="flex items-center gap-3">
+          <Logo className="size-10 sm:size-11 shrink-0 text-gold" />
+          <span className="text-2xl font-bold tracking-wide">
+            CORE <span className="text-gold">V</span>
+          </span>
+        </Link>
         <ThemeToggle className="ml-auto" />
       </div>
 
@@ -143,15 +145,15 @@ export default function Sidebar({ user, onLogout, navItems = STUDENT_NAV, roleLa
   )
 }
 
-export function MobileNav({ homeTo = ROUTES.home, onOpenMenu }) {
+export function MobileNav({ onOpenMenu }) {
   return (
     <div className="flex items-center justify-between font-display lg:hidden">
-      <NavLink to={homeTo} end className="flex items-center gap-2" aria-label="Home">
+      <Link to="/" className="flex items-center gap-2" aria-label="Home">
         <Logo className="size-10 sm:size-11 shrink-0 text-gold" />
         <span className="text-lg font-bold tracking-wide">
           CORE <span className="text-gold">V</span>
         </span>
-      </NavLink>
+      </Link>
       <div className="flex items-center gap-2">
         <ThemeToggle />
         <button
@@ -175,7 +177,6 @@ export function MobileDrawer({
   navItems = STUDENT_NAV,
   roleLabel = 'Student',
   profileTo = ROUTES.profile,
-  homeTo = ROUTES.home,
 }) {
   const closeRef = useRef(null)
   const { pathname } = useLocation()
@@ -211,12 +212,12 @@ export function MobileDrawer({
         className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col overflow-hidden border-r border-white/10 bg-navy-900 p-5 shadow-2xl shadow-black/40"
       >
         <div className="flex shrink-0 items-center justify-between pb-6">
-          <NavLink to={homeTo} end onClick={onClose} className="flex items-center gap-2" aria-label="Home">
+          <Link to="/" onClick={onClose} className="flex items-center gap-2" aria-label="Home">
             <Logo className="size-10 sm:size-11 shrink-0 text-gold" />
             <span className="text-lg font-bold tracking-wide">
               CORE <span className="text-gold">V</span>
             </span>
-          </NavLink>
+          </Link>
           <button
             ref={closeRef}
             type="button"

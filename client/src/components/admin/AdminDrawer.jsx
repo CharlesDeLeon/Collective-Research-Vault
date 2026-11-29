@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import Logo from '../Logo'
 import ThemeToggle from '../gallery/ThemeToggle'
 import GalleryNavLink from '../gallery/GalleryNavLink'
@@ -53,12 +53,12 @@ export default function AdminDrawer({ open, onClose, user, onLogout }) {
         className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col overflow-hidden border-r border-white/10 bg-navy-900 p-5 shadow-2xl shadow-black/40"
       >
         <div className="flex shrink-0 items-center justify-between pb-6">
-          <span className="flex items-center gap-2">
+          <Link to="/" onClick={onClose} aria-label="CORE V home" className="flex items-center gap-2">
             <Logo className="size-10 sm:size-11 shrink-0 text-gold" />
             <span className="text-lg font-bold tracking-wide">
               CORE <span className="text-gold">V</span>
             </span>
-          </span>
+          </Link>
           <ThemeToggle />
           <button
             ref={closeRef}

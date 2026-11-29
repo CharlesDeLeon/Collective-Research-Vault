@@ -22,7 +22,7 @@ export default function AdviserLayout() {
             profileTo="/adviser/profile"
           />
           <div className="min-w-0 flex-1">
-            <MobileNav homeTo="/adviser/dashboard" onOpenMenu={() => setMenuOpen(true)} />
+            <MobileNav onOpenMenu={() => setMenuOpen(true)} />
             <main className="mt-6 lg:mt-0">
               <Outlet />
             </main>
@@ -36,7 +36,6 @@ export default function AdviserLayout() {
           navItems={ADVISER_NAV}
           roleLabel="Adviser"
           profileTo="/adviser/profile"
-          homeTo="/adviser/dashboard"
         />
       </ForumProvider>
     </ToastProvider>

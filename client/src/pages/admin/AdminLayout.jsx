@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Link, Outlet } from 'react-router-dom'
 import useAuth from '../../context/useAuth'
 import ToastProvider from '../../context/ToastProvider'
 import ForumProvider from '../../context/ForumProvider'
@@ -29,12 +29,12 @@ export default function AdminLayout() {
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between font-display lg:hidden">
-              <span className="flex items-center gap-2">
+              <Link to="/" aria-label="CORE V home" className="flex items-center gap-2">
                 <Logo className="size-10 sm:size-11 shrink-0 text-gold" />
                 <span className="text-lg font-bold tracking-wide">
                   CORE <span className="text-gold">V</span>
                 </span>
-              </span>
+              </Link>
               <div className="ml-auto flex items-center gap-2">
                 <ThemeToggle />
                 <button
