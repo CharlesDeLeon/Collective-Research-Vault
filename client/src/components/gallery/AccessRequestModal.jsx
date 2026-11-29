@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import ModalShell from '../ui/ModalShell'
 import Field, { inputCls } from '../upload/Field'
 import { DocIcon } from '../dashboard/icons'
+import SpringCheck from '../reactbits/SpringCheck'
 import useAuth from '../../context/useAuth'
 import { submitAccessRequest } from '../../services/accessRequestService'
 
@@ -43,6 +44,11 @@ export default function AccessRequestModal({ paper, onClose }) {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value
     setValues((v) => ({ ...v, [key]: value }))
     if (errors[key]) setErrors((x) => ({ ...x, [key]: undefined }))
+  }
+
+  const setConsent = (checked) => {
+    setValues((v) => ({ ...v, consent: checked }))
+    if (errors.consent) setErrors((x) => ({ ...x, consent: undefined }))
   }
 
   const submit = async (e) => {
@@ -119,18 +125,21 @@ export default function AccessRequestModal({ paper, onClose }) {
             </span>
           </Field>
           <div>
-            <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-fg/85">
-              <input
-                type="checkbox"
-                checked={values.consent}
-                onChange={set('consent')}
-                className="mt-0.5 size-5 shrink-0 accent-primary"
-              />
-              <span>
-                I agree that my details may be shared with the paper’s adviser and authors so they can review
-                this request.
-              </span>
-            </label>
+            <SpringCheck
+              checked={values.consent}
+              onChange={setConsent}
+              label="I agree that my details may be shared with the paper’s adviser and authors so they can review this request."
+              ariaLabel="I agree that my details may be shared with the paper’s adviser and authors so they can review this request."
+              color="var(--color-fg)"
+              fillColor="var(--color-link)"
+              checkColor="var(--color-surface)"
+              boxSize={20}
+              boxRadius={6}
+              fontSize={14}
+              strike="none"
+              doneOpacity={1}
+              className="consent-check text-sm leading-relaxed text-fg/85"
+            />
             {errors.consent && (
               <p role="alert" className="mb-0 mt-1.5 text-xs text-danger-fg">
                 {errors.consent}

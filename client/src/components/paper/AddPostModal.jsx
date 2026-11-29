@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import useOverlayClose from '../../hooks/useOverlayClose'
 import { CloseIcon, CommentPlusIcon } from '../dashboard/icons'
 import { getMyPapers } from '../../services/paperService'
 import WrappedSelect from '../ui/WrappedSelect'
@@ -25,6 +26,7 @@ export default function AddPostModal({ firstName, preset = {}, onClose, onSubmit
   const [papers, setPapers] = useState([])
   const [paperId, setPaperId] = useState(preset.paperId ? String(preset.paperId) : '')
   const [showErrors, setShowErrors] = useState(false)
+  const { close, state } = useOverlayClose(onClose)
 
   useEffect(() => {
     let cancelled = false
@@ -44,7 +46,7 @@ export default function AddPostModal({ firstName, preset = {}, onClose, onSubmit
 
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
-        onClose()
+        close()
         return
       }
       if (e.key !== 'Tab' || !dialogRef.current) return
@@ -67,7 +69,7 @@ export default function AddPostModal({ firstName, preset = {}, onClose, onSubmit
       document.body.style.overflow = overflow
       if (previous instanceof HTMLElement) previous.focus()
     }
-  }, [onClose])
+  }, [close])
 
   const trimmed = text.trim()
   const url = mediaUrl.trim()
@@ -103,19 +105,21 @@ export default function AddPostModal({ firstName, preset = {}, onClose, onSubmit
 
   return createPortal(
     <div
+      data-state={state}
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose()
+        if (e.target === e.currentTarget) close()
       }}
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto p-4 font-display text-white backdrop-blur-xl"
+      className="overlay-motion fixed inset-0 z-50 grid place-items-center overflow-y-auto p-4 font-display text-white backdrop-blur-xl"
     >
       <form
         ref={dialogRef}
+        data-state={state}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onSubmit={handleSubmit}
         noValidate
-        className="w-full max-w-[34rem] rounded-2xl border border-white/10 bg-modal p-4 shadow-2xl shadow-black/30"
+        className="dialog-motion w-full max-w-[34rem] rounded-2xl border border-white/10 bg-modal p-4 shadow-2xl shadow-black/30"
       >
         <div className="flex items-center justify-between gap-3">
           <h2 id={titleId} className="flex min-w-0 items-center gap-3 px-1 text-base font-medium text-white/75">
@@ -124,7 +128,7 @@ export default function AddPostModal({ firstName, preset = {}, onClose, onSubmit
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
             className="flex shrink-0 items-center gap-2 rounded-full border border-danger bg-danger/15 px-4 py-1.5 text-sm text-danger-ink transition hover:bg-danger/25"
           >
             <CloseIcon className="size-3.5 text-danger" strokeWidth={2.4} />

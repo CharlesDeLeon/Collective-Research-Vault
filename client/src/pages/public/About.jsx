@@ -12,7 +12,7 @@ const STEPS = [
 export default function About() {
   const { contactEmail, contactOffice } = SITE_INFO
   return (
-    <div className="min-h-screen bg-linear-to-br from-navy-900 to-navy-500 font-display text-white">
+    <div className="relative isolate min-h-screen overflow-hidden bg-page font-display text-fg">
       <div data-page-content className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
         <GalleryNavbar />
         <div className="mx-auto max-w-5xl">

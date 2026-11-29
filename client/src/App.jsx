@@ -14,6 +14,7 @@ import InviteAccept from './pages/public/InviteAccept'
 import Landing from './pages/public/Landing'
 import NotFoundPage from './pages/NotFoundPage'
 import SessionExpiredModal from './components/SessionExpiredModal'
+import { shouldSkipPageAnimation } from './utils/pageAnimation'
 // Student
 import StudentLayout from './pages/student/StudentLayout'
 import StudentDashboard from './pages/student/StudentDashboard'
@@ -71,10 +72,11 @@ import PanelistForum from './pages/panelist/PanelistForum'
 
 function App() {
   const location = useLocation()
+  const skipTransition = shouldSkipPageAnimation(location.key)
 
   return (
     <AuthProvider>
-      <div key={location.key} className="page-transition">
+      <div key={location.key} className={skipTransition ? undefined : 'page-transition'}>
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />

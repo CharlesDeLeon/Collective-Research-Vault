@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import useAuth from '../context/useAuth'
+import useOverlayClose from '../hooks/useOverlayClose'
 import { SESSION_EXPIRED_EVENT } from '../services/api'
 import { AlertIcon } from './dashboard/icons'
 
@@ -8,6 +9,10 @@ export default function SessionExpiredModal() {
   const { logout } = useAuth()
   const [open, setOpen] = useState(false)
   const buttonRef = useRef(null)
+  const { close, state } = useOverlayClose(() => {
+    setOpen(false)
+    logout()
+  }, open)
 
   useEffect(() => {
     const show = () => setOpen(true)
@@ -27,19 +32,18 @@ export default function SessionExpiredModal() {
 
   if (!open) return null
 
-  const confirm = () => {
-    setOpen(false)
-    logout()
-  }
-
   return createPortal(
-    <div className="fixed inset-0 z-70 grid place-items-center overflow-y-auto bg-navy-900/70 p-4 font-display text-white backdrop-blur-xl">
+    <div
+      data-state={state}
+      className="overlay-motion fixed inset-0 z-70 grid place-items-center overflow-y-auto bg-navy-900/70 p-4 font-display text-white backdrop-blur-xl"
+    >
       <div
+        data-state={state}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="session-expired-title"
         aria-describedby="session-expired-text"
-        className="w-full max-w-[28rem] rounded-2xl border border-white/10 bg-modal p-6 text-center shadow-2xl shadow-black/30"
+        className="dialog-motion w-full max-w-[28rem] rounded-2xl border border-white/10 bg-modal p-6 text-center shadow-2xl shadow-black/30"
       >
         <span className="mx-auto grid size-12 place-items-center rounded-full bg-warn/20 text-warn-ink">
           <AlertIcon className="size-6" />
@@ -53,7 +57,7 @@ export default function SessionExpiredModal() {
         <button
           ref={buttonRef}
           type="button"
-          onClick={confirm}
+          onClick={close}
           className="mt-6 h-12 w-full rounded-xl bg-linear-to-br/srgb from-gold to-gold-soft text-base font-semibold text-ink transition hover:brightness-105"
         >
           Log in

@@ -4,7 +4,7 @@ import useForum from '../../context/useForum'
 import { glass, ROUTES } from '../dashboard/constants'
 import StatusPill from '../dashboard/StatusPill'
 import { normalizeStatus } from '../../utils/paperRules'
-import { CommentIcon, ExternalLinkIcon, FlagIcon, HeartIcon, PencilIcon, TrashIcon } from '../dashboard/icons'
+import { CommentIcon, ExternalLinkIcon, FlagIcon, PencilIcon, TrashIcon } from '../dashboard/icons'
 import Avatar from '../paper/Avatar'
 import LinkifiedText from './LinkifiedText'
 import VideoEmbed from './VideoEmbed'
@@ -12,6 +12,8 @@ import PostMenu from './PostMenu'
 import RoleBadge from './RoleBadge'
 import CommentThread from './CommentThread'
 import ConfirmModal from '../ui/ConfirmModal'
+import PulseHeart from '../reactbits/PulseHeart'
+import usePressFeedback from '../../hooks/usePressFeedback'
 import { findVideoLink } from '../../utils/videoLinks'
 import { timeAgo } from '../../utils/formatDate'
 
@@ -23,6 +25,7 @@ export default function ForumPostCard({ post, showGroup = true, paperHref, defau
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(post.text)
   const [confirming, setConfirming] = useState(false)
+  const { pressed, handlers: pressHandlers } = usePressFeedback()
 
   const mine = post.authorName === me
   const link = findVideoLink(post.mediaUrl) ?? findVideoLink(post.text)
@@ -150,31 +153,33 @@ export default function ForumPostCard({ post, showGroup = true, paperHref, defau
       )}
 
       <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-3">
+        <PulseHeart
+          liked={post.liked}
+          count={post.likes}
+          onChange={() => toggleLike(post.id)}
+          label="Like"
+          size={24}
+          corner={9999}
+          idleOutline
+          idleColor="color-mix(in srgb, var(--color-white) 80%, transparent)"
+          likedColor="var(--color-gold)"
+          pillColor="color-mix(in srgb, var(--color-white) 5%, transparent)"
+          textColor="color-mix(in srgb, var(--color-white) 80%, transparent)"
+          className="forum-like"
+        />
         <button
           type="button"
-          onClick={() => toggleLike(post.id)}
-          aria-pressed={post.liked}
-          aria-label={post.liked ? 'Unlike' : 'Like'}
-          className={`flex h-10 items-center gap-2 rounded-full border px-4 text-sm transition ${
-            post.liked
-              ? 'border-gold bg-gold/15 text-gold'
-              : 'border-white/25 bg-white/5 text-white/80 hover:bg-white/10'
-          }`}
-        >
-          <HeartIcon className={`size-4 ${post.liked ? 'fill-current' : ''}`} />
-          {post.likes}
-        </button>
-        <button
-          type="button"
+          {...pressHandlers}
+          data-pressed={pressed || undefined}
           onClick={() => {
             if (!open && (post.comments?.length ?? 0) === 0) loadPost?.(post.id)
             setOpen((v) => !v)
           }}
           aria-expanded={open}
           aria-label="Comments"
-          className="flex h-10 items-center gap-2 rounded-full border border-white/25 bg-white/5 px-4 text-sm text-white/80 transition hover:bg-white/10"
+          className="press-feedback flex h-10 items-center gap-2 rounded-full border border-white/25 bg-white/5 px-4 text-sm text-white/80 hover:bg-white/10"
         >
-          <CommentIcon className="size-4" />
+          <CommentIcon className="size-6" />
           {post.comments.length}
         </button>
       </div>

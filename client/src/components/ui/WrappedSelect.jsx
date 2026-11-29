@@ -187,7 +187,7 @@ export default function WrappedSelect({
           <div
             id={listId}
             role="listbox"
-            className={`absolute left-0 right-0 top-full z-20 mt-1 w-full min-w-0 max-w-full rounded-lg border ${
+            className={`popover-motion absolute left-0 right-0 top-full z-20 mt-1 w-full min-w-0 max-w-full rounded-lg border ${
               student ? 'border-white/15 bg-navy-900' : 'border-select-line bg-option-bg'
             } p-1 popover-shadow`}
           >

@@ -107,7 +107,7 @@ export default function RequestStatus() {
   const tone = failed ? 'error' : notFound ? 'warn' : copy ? copy[1] : 'neutral'
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-navy-900 to-navy-500 font-display text-white">
+    <div className="relative isolate min-h-screen overflow-hidden bg-page font-display text-fg">
       <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
         <GalleryNavbar />
         <div className="mx-auto mt-6 max-w-3xl">

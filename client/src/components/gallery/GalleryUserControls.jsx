@@ -62,7 +62,7 @@ export default function GalleryUserControls({ user }) {
       {open && (
         <div
           id={panelId}
-          className="absolute right-0 top-full z-50 mt-2 w-[min(15rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border-[0.094rem] border-control-line-soft bg-modal shadow-xl"
+          className="popover-motion absolute right-0 top-full z-50 mt-2 w-[min(15rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border-[0.094rem] border-control-line-soft bg-modal shadow-xl"
         >
           <div className="bg-surface p-1.5">
             <p className="truncate px-3 py-2 text-sm font-semibold text-fg">{user.name}</p>

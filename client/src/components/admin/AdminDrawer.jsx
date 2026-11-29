@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink } from 'react-router-dom'
+import useOverlayClose from '../../hooks/useOverlayClose'
 import Logo from '../Logo'
 import ThemeToggle from '../gallery/ThemeToggle'
 import GalleryNavLink from '../gallery/GalleryNavLink'
@@ -21,6 +22,7 @@ const initials = (name = '') =>
 
 export default function AdminDrawer({ open, onClose, user, onLogout }) {
   const closeRef = useRef(null)
+  const { close, state } = useOverlayClose(onClose, open)
 
   useEffect(() => {
     if (!open) return undefined
@@ -29,7 +31,7 @@ export default function AdminDrawer({ open, onClose, user, onLogout }) {
     document.body.style.overflow = 'hidden'
     closeRef.current?.focus()
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') close()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => {
@@ -37,7 +39,7 @@ export default function AdminDrawer({ open, onClose, user, onLogout }) {
       document.body.style.overflow = overflow
       if (previous instanceof HTMLElement) previous.focus()
     }
-  }, [open, onClose])
+  }, [open, close])
 
   if (!open) return null
 
@@ -45,12 +47,18 @@ export default function AdminDrawer({ open, onClose, user, onLogout }) {
 
   return createPortal(
     <div className="fixed inset-0 z-50 font-display text-white lg:hidden">
-      <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+      <div
+        aria-hidden="true"
+        onClick={close}
+        data-state={state}
+        className="overlay-motion absolute inset-0 bg-black/60 backdrop-blur-sm"
+      />
       <aside
+        data-state={state}
         role="dialog"
         aria-modal="true"
         aria-label="Admin navigation"
-        className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col overflow-hidden border-r border-white/10 bg-navy-900 p-5 shadow-2xl shadow-black/40"
+        className="drawer-motion absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col overflow-hidden border-r border-white/10 bg-navy-900 p-5 shadow-2xl shadow-black/40"
       >
         <div className="flex shrink-0 items-center justify-between pb-6">
           <Link to="/" onClick={onClose} aria-label="CORE V home" className="flex items-center gap-2">
@@ -63,7 +71,7 @@ export default function AdminDrawer({ open, onClose, user, onLogout }) {
           <button
             ref={closeRef}
             type="button"
-            onClick={onClose}
+            onClick={close}
             aria-label="Close menu"
             className="grid size-10 place-items-center rounded-full border border-white/15 text-white/80 transition hover:bg-white/10"
           >

@@ -99,7 +99,7 @@ export default function PostMenu({ items, label = 'More actions' }) {
         <ul
           id={menuId}
           role="menu"
-          className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-xl border border-white/10 bg-modal py-1 text-sm shadow-xl shadow-black/30"
+          className="popover-motion absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-xl border border-white/10 bg-modal py-1 text-sm shadow-xl shadow-black/30"
         >
           {visible.map(({ label: text, icon: Icon, onSelect, danger, disabled }, i) => (
             <li key={text} role="none">
