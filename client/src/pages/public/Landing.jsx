@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import GalleryNavbar from '../../components/gallery/GalleryNavbar'
 import GalleryCard from '../../components/gallery/GalleryCard'
+import { Hexagon } from '../../components/ui/hexagon'
+import '../../components/login/belt.css'
 import { SearchIcon } from '../../components/dashboard/icons'
 import { fetchGalleryPapers, normalizeGalleryPaper } from '../../services/galleryService'
 
@@ -29,8 +31,21 @@ export default function Landing() {
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-navy-900 to-navy-500 font-display text-white">
-      <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
+    <div className="relative isolate min-h-screen overflow-hidden bg-linear-to-br from-navy-900 to-navy-500 font-display text-white">
+      <Hexagon
+        className="min-h-[32rem]"
+        fade="radial"
+        fill={1}
+        gap={0}
+        intensity={0.35}
+        lineWidth={2}
+        lit={0}
+        radius={90}
+        rounding={0}
+        size={34}
+        speed={1.2}
+      />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 sm:px-8">
         <GalleryNavbar />
 
         <section className="pb-4 pt-8 sm:pt-14">
@@ -48,14 +63,28 @@ export default function Landing() {
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search title, author or keyword"
               placeholder="Search title, author or keyword"
-              className="h-12 w-full rounded-full border-[0.094rem] border-white/40 bg-field/35 pl-12 pr-5 text-[0.9375rem] text-white placeholder:text-white/65 sm:h-13 sm:pl-13 sm:text-base"
+              className="h-12 w-full rounded-full border-[0.094rem] border-white/40 bg-field/35 pl-12 pr-5 text-[0.9375rem] text-white backdrop-blur-md placeholder:text-white/65 sm:h-13 sm:pl-13 sm:text-base"
             />
           </form>
           <Link
             to="/gallery"
-            className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-linear-to-br from-gold to-gold-soft px-7 text-base font-semibold text-ink"
+            className="belt-pulse group mt-5 inline-flex items-center gap-4 rounded-xl bg-linear-to-br/srgb from-gold to-gold-soft py-2 pl-6 pr-2 font-semibold text-ink shadow-lg shadow-amber-500/30 transition hover:-translate-y-0.5 hover:brightness-105 focus:outline-none focus:ring-4 focus:ring-gold/40"
           >
             Browse the gallery
+            <span className="flex size-10 items-center justify-center rounded-full bg-navy-900 text-gold">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7M8 7h9v9" />
+              </svg>
+            </span>
           </Link>
         </section>
 

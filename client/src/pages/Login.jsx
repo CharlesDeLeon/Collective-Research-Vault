@@ -71,7 +71,9 @@ const Login = () => {
         <div className="pointer-events-none absolute inset-y-0 right-0 z-20 hidden w-40 bg-linear-to-r from-transparent to-navy-900/60 lg:block" />
 
         <div className="absolute inset-x-6 top-6 z-30 flex items-center justify-between">
-          <Logo className="size-10 sm:size-11 text-gold" />
+          <Link to="/" aria-label="CORE V home" className="flex text-gold">
+            <Logo className="size-10 sm:size-11 text-gold" />
+          </Link>
           <ThemeToggle />
         </div>
 
