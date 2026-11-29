@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { listAccessRequests, listAdminGroups, getUserNames, apiMessage } from '../../services/adminService'
 import { glass } from '../../components/dashboard/constants'
 import Select, { Option } from '../../components/ui/Select'
+import GroupSelect from '../../components/group/GroupSelect'
 import AdviserChip from '../../components/admin/AdviserChip'
 import AccessRequestModal from '../../components/admin/AccessRequestModal'
 import Pager from '../../components/admin/Pager'
@@ -133,14 +134,16 @@ export default function AdminAccessRequests() {
           </div>
           <div>
             <span className="text-xs font-semibold uppercase tracking-wide text-white/55">Group</span>
-            <Select value={groupId} onChange={(e) => pick(setGroupId)(e.target.value)} aria-label="Filter by group" className="border-white/20">
-              <Option value="">All groups</Option>
-              {groups.map((g) => (
-                <Option key={g.group_id} value={String(g.group_id)}>
-                  {g.group_name}
-                </Option>
-              ))}
-            </Select>
+            <GroupSelect
+              groups={groups}
+              value={groupId}
+              onChange={(id) => pick(setGroupId)(id)}
+              getId={(g) => g.group_id}
+              getName={(g) => g.group_name}
+              placeholder="All groups"
+              ariaLabel="Filter by group"
+              className="border border-white/20 bg-select-bg px-3 py-2.5 text-input-fg"
+            />
           </div>
           <button type="button" onClick={clearFilters} disabled={!hasFilters} className={`${ghost} h-11 self-end px-4 text-sm`}>
             Clear filters

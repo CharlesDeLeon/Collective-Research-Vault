@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { CloseIcon } from '../dashboard/icons'
 import FilterFields from './FilterFields'
 
@@ -19,7 +20,7 @@ export default function FilterSheet({ open, onClose, g }) {
 
   if (!open) return null
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-40 lg:hidden">
       <button
         type="button"
@@ -74,6 +75,7 @@ export default function FilterSheet({ open, onClose, g }) {
           </button>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body
   )
 }

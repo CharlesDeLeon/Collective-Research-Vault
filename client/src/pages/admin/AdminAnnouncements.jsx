@@ -4,6 +4,7 @@ import { glass } from '../../components/dashboard/constants'
 import { BellIcon } from '../../components/dashboard/icons'
 import ConfirmModal from '../../components/ui/ConfirmModal'
 import Select, { Option } from '../../components/ui/Select'
+import GroupSelect from '../../components/group/GroupSelect'
 import ErrorBanner from '../../components/ui/ErrorBanner'
 import Field, { inputCls } from '../../components/upload/Field'
 import { apiMessage, listAnnouncements, sendAnnouncement } from '../../services/adminService'
@@ -134,16 +135,18 @@ export default function AdminAnnouncements() {
               </Field>
             )}
             {form.audience === 'group' && (
-              <Field label="Group" error={errors.groupId}>
-                <Select value={form.groupId} onChange={set('groupId')} aria-label="Group" className={errors.groupId ? 'border-danger' : 'border-white/20'}>
-                  <Option value="">Choose a group</Option>
-                  {groups.map((g) => (
-                    <Option key={g.group_id} value={String(g.group_id)}>
-                      {g.group_name}
-                    </Option>
-                  ))}
-                </Select>
-              </Field>
+              <GroupSelect
+                groups={groups}
+                value={form.groupId}
+                onChange={(id) => setForm((f) => ({ ...f, groupId: id }))}
+                getId={(g) => g.group_id}
+                getName={(g) => g.group_name}
+                label="Group"
+                placeholder="Choose a group"
+                ariaLabel="Group"
+                error={errors.groupId}
+                wrapperClassName=""
+              />
             )}
           </div>
 

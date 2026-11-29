@@ -20,7 +20,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password, remember = true) => {
     const data = await loginService(email, password)
-    if (data.user?.is_active === 0) {
+    if (data.user?.is_active === false || data.user?.is_active === 0) {
       throw new Error('INACTIVE_ACCOUNT')
     }
     const store = remember ? localStorage : sessionStorage

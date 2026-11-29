@@ -43,7 +43,7 @@ export const unsupportedNote = {
   studentConsent: 'Student opt-in is not available yet. Confirm that the authors agreed to public release before publishing.',
   statusNote: 'Notes on status changes are not saved yet.',
   statusHistory: 'The status history will appear here once the server records it.',
-  adviserAbstractEdit: 'Abstract edits by advisers are not available yet.',
+  adviserAbstractEdit: 'Research overview edits by advisers are not available yet.',
   finalAndDefendedFiles: 'Final and defended papers are not stored separately yet.',
   changePassword: 'Password changes are not available yet.',
   profileSync: 'Name and email changes are stored on this device only until profile sync is available.',

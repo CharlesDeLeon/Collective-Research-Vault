@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getAuditLogs, getAuditSummary, getUserNames, apiMessage } from '../../services/adminService'
 import { glass } from '../../components/dashboard/constants'
-import Select, { Option } from '../../components/ui/Select'
+import WrappedSelect from '../../components/ui/WrappedSelect'
 import AuditDetailModal from '../../components/admin/AuditDetailModal'
 import { CheckIcon, SearchIcon } from '../../components/dashboard/icons'
 import { formatAction } from '../../utils/adminRoles'
@@ -92,6 +92,11 @@ export default function AuditTrail() {
     setPage(1)
   }
 
+  const pick = (setter) => (value) => {
+    setter(value)
+    setPage(1)
+  }
+
   const clearFilters = () => {
     setActor('')
     setAction('')
@@ -159,38 +164,45 @@ export default function AuditTrail() {
           </label>
           <div>
             <span className="text-xs font-semibold uppercase tracking-wide text-white/55">Actor</span>
-            <Select value={actor} onChange={change(setActor)} aria-label="Filter by actor" className="border-white/20">
-              <Option value="">All actors</Option>
-              {actors.map((a) => (
-                <Option key={a.id} value={a.id}>
-                  {a.name}{a.count ? ` (${a.count})` : ''}
-                </Option>
-              ))}
-            </Select>
+            <WrappedSelect
+              items={actors}
+              value={actor}
+              onChange={pick(setActor)}
+              getItemId={(a) => a.id}
+              getItemLabel={(a) => `${a.name ?? ''}${a.count ? ` (${a.count})` : ''}`}
+              placeholder="All actors"
+              ariaLabel="Filter by actor"
+              wrapperClassName="mt-1"
+              className="border border-white/20 bg-select-bg px-3 py-2.5 text-input-fg"
+            />
           </div>
           <div>
             <span className="text-xs font-semibold uppercase tracking-wide text-white/55">Action</span>
-            <Select value={action} onChange={change(setAction)} aria-label="Filter by action" className="border-white/20">
-              <Option value="">All actions</Option>
-              {summary.actions.map((row) => (
-                <Option key={row.action} value={row.action}>
-                  {formatAction(row.action)}
-                </Option>
-              ))}
-            </Select>
+            <WrappedSelect
+              items={summary.actions}
+              value={action}
+              onChange={pick(setAction)}
+              getItemId={(row) => row.action}
+              getItemLabel={(row) => formatAction(row.action)}
+              placeholder="All actions"
+              ariaLabel="Filter by action"
+              wrapperClassName="mt-1"
+              className="border border-white/20 bg-select-bg px-3 py-2.5 text-input-fg"
+            />
           </div>
           <div>
             <span className="text-xs font-semibold uppercase tracking-wide text-white/55">Target</span>
-            <Select value={targetType} onChange={change(setTargetType)} aria-label="Filter by target type" className="border-white/20">
-              <Option value="">All targets</Option>
-              {summary.targets
-                .filter((row) => row.target_type)
-                .map((row) => (
-                  <Option key={row.target_type} value={row.target_type}>
-                    {formatAction(row.target_type)}
-                  </Option>
-                ))}
-            </Select>
+            <WrappedSelect
+              items={summary.targets.filter((row) => row.target_type)}
+              value={targetType}
+              onChange={pick(setTargetType)}
+              getItemId={(row) => row.target_type}
+              getItemLabel={(row) => formatAction(row.target_type)}
+              placeholder="All targets"
+              ariaLabel="Filter by target type"
+              wrapperClassName="mt-1"
+              className="border border-white/20 bg-select-bg px-3 py-2.5 text-input-fg"
+            />
           </div>
           <label className="block">
             <span className="text-xs font-semibold uppercase tracking-wide text-white/55">From</span>

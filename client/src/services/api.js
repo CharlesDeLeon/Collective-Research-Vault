@@ -24,7 +24,7 @@ api.interceptors.response.use(
         const message = error.response?.data?.message || ''
         const isLogin = error.config?.url?.includes('/auth/login')
         const expired = error.response?.status === 401 || /token/i.test(message)
-        if (!isLogin && expired && localStorage.getItem('token')) {
+        if (!isLogin && expired && getStoredToken()) {
             window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
         }
         return Promise.reject(error)

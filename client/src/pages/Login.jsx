@@ -39,12 +39,9 @@ const Login = () => {
     setLoading(true)
 
     try {
-      const response = await login(email, password, remember)
-      if (response?.user?.status === 'deactivated' || response?.user?.isActive === false) {
-        throw new Error('DEACTIVATED_ACCOUNT')
-      }
+      await login(email, password, remember)
     } catch (err) {
-      if (err.message === 'DEACTIVATED_ACCOUNT' || err.message === 'INACTIVE_ACCOUNT') {
+      if (err.message === 'INACTIVE_ACCOUNT') {
         setError('This account has been deactivated. Please contact an administrator.')
       } else if (err.response?.status === 403) {
         setError(err.response?.data?.message || 'Access denied. Your account may be disabled.')

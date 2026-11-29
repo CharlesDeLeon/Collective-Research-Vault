@@ -214,3 +214,11 @@ export const TrashIcon = (p) => (
     <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
   </Svg>
 )
+
+export const LogoutIcon = (p) => (
+  <Svg {...p}>
+    <path d="M10 4H6a2 2 0 00-2 2v12a2 2 0 002 2h4" />
+    <path d="M14 8l4 4-4 4" />
+    <path d="M8 12h10" />
+  </Svg>
+)

@@ -75,7 +75,7 @@ export default function GalleryPaper() {
                 <p className="mb-0 mt-4 max-w-full min-w-0 text-base text-fg/85">{paper.authors.join(', ')}</p>
 
                 <section className="mt-9" aria-labelledby="abs-h">
-                  <h2 id="abs-h" className="mb-3 mt-0 text-xl font-semibold text-heading">Abstract</h2>
+                  <h2 id="abs-h" className="mb-3 mt-0 text-xl font-semibold text-heading">Research Overview</h2>
                   <p className="m-0 max-w-3xl text-base leading-[1.75] text-fg/90">{paper.abstract}</p>
                 </section>
 

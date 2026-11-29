@@ -4,6 +4,7 @@ import { listAdminGroups, getUserNames, apiMessage } from '../../services/adminS
 import { glass } from '../../components/dashboard/constants'
 import { SearchIcon, PlusIcon } from '../../components/dashboard/icons'
 import Select, { Option } from '../../components/ui/Select'
+import WrappedSelect from '../../components/ui/WrappedSelect'
 import AdviserChip from '../../components/admin/AdviserChip'
 import CreateGroupModal from '../../components/admin/CreateGroupModal'
 import { STRANDS } from '../../utils/strands'
@@ -41,7 +42,12 @@ export default function AdminGroups() {
 
   const adviserOptions = useMemo(() => {
     const ids = [...new Set(groups.map((g) => g.adviser_id).filter(Boolean))]
-    return ids.map((id) => [String(id), names[id] ?? `User #${id}`]).sort((a, b) => a[1].localeCompare(b[1]))
+    return [
+      { id: 'none', name: 'No adviser' },
+      ...ids
+        .map((id) => ({ id: String(id), name: names[id] ?? `User #${id}` }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    ]
   }, [groups, names])
 
   const visible = useMemo(() => {
@@ -105,15 +111,17 @@ export default function AdminGroups() {
             </Select>
           </div>
           <div className="-mt-1">
-            <Select value={adviser} onChange={(e) => setAdviser(e.target.value)} aria-label="Filter by adviser" className="border-white/20">
-              <Option value="">All advisers</Option>
-              <Option value="none">No adviser</Option>
-              {adviserOptions.map(([id, name]) => (
-                <Option key={id} value={id}>
-                  {name}
-                </Option>
-              ))}
-            </Select>
+            <WrappedSelect
+              items={adviserOptions}
+              value={adviser}
+              onChange={setAdviser}
+              getItemId={(a) => a.id}
+              getItemLabel={(a) => a.name}
+              placeholder="All advisers"
+              ariaLabel="Filter by adviser"
+              wrapperClassName="mt-1"
+              className="border border-white/20 bg-select-bg px-3 py-2.5 text-input-fg"
+            />
           </div>
           <button type="button" onClick={clearFilters} disabled={!hasFilters} className={`${ghost} h-11 px-4 text-sm`}>
             Clear filters

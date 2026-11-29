@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { glass } from '../../components/dashboard/constants'
 import Select, { Option } from '../../components/ui/Select'
+import GroupSelect from '../../components/group/GroupSelect'
 import StatTile from '../../components/ui/StatTile'
 import ErrorBanner from '../../components/ui/ErrorBanner'
 import { loadInsights, POST_LIMIT } from '../../services/adminInsights'
@@ -166,14 +167,16 @@ export default function AdminReports() {
                   ))}
                 </Select>
               ))}
-              <Select value={filters.group} onChange={set('group')} aria-label="Filter by group" className="border-white/20">
-                <Option value="">All groups</Option>
-                {groups.map((g) => (
-                  <Option key={g.group_id} value={String(g.group_id)}>
-                    {g.group_name}
-                  </Option>
-                ))}
-              </Select>
+              <GroupSelect
+                groups={groups}
+                value={filters.group}
+                onChange={(id) => setFilters((f) => ({ ...f, group: id }))}
+                getId={(g) => g.group_id}
+                getName={(g) => g.group_name}
+                placeholder="All groups"
+                ariaLabel="Filter by group"
+                className="border border-white/20 bg-select-bg px-3 py-2.5 text-input-fg"
+              />
               <label className="text-xs text-white/55">
                 Papers posted from
                 <input type="date" value={filters.from} onChange={set('from')} max={filters.to || undefined} className={`${dateField} mt-1`} />

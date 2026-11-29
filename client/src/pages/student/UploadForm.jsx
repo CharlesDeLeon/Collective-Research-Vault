@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import useAuth from '../../context/useAuth'
 import { glass, ROUTES } from '../../components/dashboard/constants'
-import { ChevronDownIcon } from '../../components/dashboard/icons'
 import Field, { inputCls } from '../../components/upload/Field'
 import FileDropzone, { validateFile } from '../../components/upload/FileDropzone'
+import GroupSelect from '../../components/group/GroupSelect'
 import { getMyGroups as fetchMyGroups, uploadPaper, replacePaperFile } from '../../services/uploadService'
 import { getPaperDetail, updatePaper } from '../../services/paperService'
 import { canEdit, splitList } from '../../utils/paperRules'
@@ -135,7 +135,7 @@ function PaperFormBody({ groups, paper }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className={`${glass} mt-6 max-w-3xl p-5 sm:p-8`}>
+    <form onSubmit={submit} noValidate className={`${glass} mx-auto mt-6 max-w-4xl p-5 sm:p-8`}>
       <div className="grid min-w-0 gap-6">
         {groups.length === 0 ? (
           <p className="m-0 rounded-xl border border-warn/40 bg-warn/10 p-4 text-sm text-warn-ink">
@@ -145,26 +145,19 @@ function PaperFormBody({ groups, paper }) {
           <GroupSummary group={groups[0]} />
         ) : (
           <>
-            <Field label="Research Group" error={show('group')}>
-              <span className="relative block">
-                <select
-                  value={groupId}
-                  onChange={(e) => setGroupId(e.target.value)}
-                  disabled={editing && Boolean(group)}
-                  className={`${inputCls} appearance-none bg-navy-900/60 pr-11 ${border(show('group'))}`}
-                >
-                  <option value="" className="bg-navy-900">
-                    Select group
-                  </option>
-                  {groups.map((g) => (
-                    <option key={g.id} value={g.id} className="bg-navy-900">
-                      {g.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDownIcon className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-white/70" />
-              </span>
-            </Field>
+            <GroupSelect
+              groups={groups}
+              value={groupId}
+              onChange={setGroupId}
+              label="Research Group"
+              placeholder="Select group"
+              ariaLabel="Research Group"
+              wrapperClassName=""
+              variant="student"
+              disabled={editing && Boolean(group)}
+              error={show('group')}
+              className={`border bg-form-bg px-4 py-3 text-form-fg ${border(show('group'))}`}
+            />
             {group && <GroupSummary group={group} />}
           </>
         )}
@@ -189,7 +182,7 @@ function PaperFormBody({ groups, paper }) {
           />
         </Field>
 
-        <Field label="Abstract" error={show('abstract')}>
+        <Field label="Research Overview" error={show('abstract')}>
           <textarea
             value={abstract}
             onChange={(e) => setAbstract(e.target.value)}
@@ -334,9 +327,9 @@ export default function UploadForm() {
       <h1 className="mb-0 mt-2 text-3xl font-bold">{paperId ? 'Edit Paper' : 'New Paper'}</h1>
 
       {!ready ? (
-        <div className="mt-6 h-96 max-w-3xl animate-pulse rounded-2xl bg-white/[0.07]" />
+        <div className="mx-auto mt-6 h-96 max-w-4xl animate-pulse rounded-2xl bg-white/[0.07]" />
       ) : state.error ? (
-        <div role="alert" className="mt-6 max-w-3xl rounded-2xl border border-danger/40 bg-danger/10 p-6">
+        <div role="alert" className="mx-auto mt-6 max-w-4xl rounded-2xl border border-danger/40 bg-danger/10 p-6">
           <p className="m-0 text-sm text-danger-ink">Could not load the form.</p>
           <button
             type="button"
@@ -347,7 +340,7 @@ export default function UploadForm() {
           </button>
         </div>
       ) : blocked ? (
-        <div className={`${glass} mt-6 max-w-3xl p-6`}>
+        <div className={`${glass} mx-auto mt-6 max-w-4xl p-6`}>
           <p className="m-0 text-lg font-semibold">
             {state.paper ? 'This paper can’t be edited' : 'Paper not found'}
           </p>

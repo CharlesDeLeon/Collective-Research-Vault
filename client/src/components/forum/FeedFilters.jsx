@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { FilterIcon, SearchIcon, CloseIcon, ChevronDownIcon } from '../dashboard/icons'
 import { STATUS_STYLES } from '../dashboard/constants'
 import Select, { Option } from '../ui/Select'
+import GroupSelect from '../group/GroupSelect'
 
 export const EMPTY_FILTERS = {
   query: '',
@@ -93,17 +94,17 @@ export default function FeedFilters({ posts, groups, value, onChange, lockGroup 
             </Select>
           </label>
           {!lockGroup && (
-            <label className="block text-xs font-semibold text-white/60">
-              Group
-              <Select value={value.group} onChange={set('group')} className="border-white/20">
-                <Option value="">All</Option>
-                {groups.map((g) => (
-                  <Option key={g.id} value={g.id}>
-                    {g.name}
-                  </Option>
-                ))}
-              </Select>
-            </label>
+            <div className="text-xs font-semibold text-white/60">
+              <span className="block">Group</span>
+              <GroupSelect
+                groups={groups}
+                value={value.group}
+                onChange={(id) => onChange({ ...value, group: id })}
+                placeholder="All"
+                ariaLabel="Group"
+                className="border border-white/20 bg-select-bg px-3 py-2.5 text-input-fg"
+              />
+            </div>
           )}
           <label className="block text-xs font-semibold text-white/60">
             Strand

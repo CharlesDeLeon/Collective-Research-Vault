@@ -3,6 +3,7 @@ import { listAdminPosts, listAdminGroups, apiMessage } from '../../services/admi
 import usePostActions from '../../hooks/usePostActions'
 import { glass } from '../../components/dashboard/constants'
 import Select, { Option } from '../../components/ui/Select'
+import GroupSelect from '../../components/group/GroupSelect'
 import ConfirmModal from '../../components/ui/ConfirmModal'
 import PostSummary from '../../components/admin/PostSummary'
 import PostDetailModal from '../../components/admin/PostDetailModal'
@@ -94,14 +95,16 @@ export default function AdminModeration() {
           </div>
           <div>
             <span className="text-xs font-semibold uppercase tracking-wide text-white/55">Group</span>
-            <Select value={groupId} onChange={(e) => setGroupId(e.target.value)} aria-label="Filter by group" className="border-white/20">
-              <Option value="">All groups</Option>
-              {groups.map((g) => (
-                <Option key={g.group_id} value={String(g.group_id)}>
-                  {g.group_name}
-                </Option>
-              ))}
-            </Select>
+            <GroupSelect
+              groups={groups}
+              value={groupId}
+              onChange={setGroupId}
+              getId={(g) => g.group_id}
+              getName={(g) => g.group_name}
+              placeholder="All groups"
+              ariaLabel="Filter by group"
+              className="border border-white/20 bg-select-bg px-3 py-2.5 text-input-fg"
+            />
           </div>
           <div>
             <span className="text-xs font-semibold uppercase tracking-wide text-white/55">Status</span>

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CloseIcon, CommentPlusIcon } from '../dashboard/icons'
 import { getMyPapers } from '../../services/paperService'
-import Select, { Option } from '../ui/Select'
+import WrappedSelect from '../ui/WrappedSelect'
 
 const FOCUSABLE = 'button:not([disabled]), textarea, input, select'
 const TYPES = [
@@ -153,27 +153,28 @@ export default function AddPostModal({ firstName, preset = {}, onClose, onSubmit
         </div>
 
         {type === 'paper' && (
-          <label className="mt-3 block text-xs font-semibold text-white/60">
-            Paper
-            <Select
+          <div className="mt-3">
+            <span className="block text-xs font-semibold text-white/60">Paper</span>
+            <WrappedSelect
+              items={papers}
               value={paperId}
-              onChange={(e) => setPaperId(e.target.value)}
-              aria-invalid={showErrors && !!errors.paper}
-              className={showErrors && errors.paper ? 'border-danger' : 'border-field-line'}
-            >
-              <Option value="">Choose a paper</Option>
-              {papers.map((p) => (
-                <Option key={p.id} value={p.id}>
-                  {p.title}
-                </Option>
-              ))}
-            </Select>
+              onChange={setPaperId}
+              getItemId={(p) => p.id}
+              getItemLabel={(p) => p.title}
+              placeholder="Choose a paper"
+              ariaLabel="Paper"
+              invalid={showErrors && !!errors.paper}
+              wrapperClassName="mt-1"
+              className={`border bg-select-bg px-3 py-2.5 text-input-fg ${
+                showErrors && errors.paper ? 'border-danger' : 'border-field-line'
+              }`}
+            />
             {showErrors && errors.paper && (
               <span role="alert" className="mt-1 block text-xs font-normal text-danger-ink">
                 {errors.paper}
               </span>
             )}
-          </label>
+          </div>
         )}
 
         <textarea
