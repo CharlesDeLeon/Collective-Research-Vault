@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { animate, motion as Motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 
 import './RubberSegment.css'
@@ -66,11 +67,12 @@ export default function RubberSegment({
   'aria-label': ariaLabel = 'Segmented control',
 }) {
   const list = items.map((item) => (typeof item === 'string' ? { value: item, label: item } : item))
+  const linkMode = list.some((item) => item.to)
   const [inner, setInner] = useState(defaultValue ?? list[0]?.value)
   const current = value !== undefined ? value : inner
   const index = Math.max(0, list.findIndex((item) => item.value === current))
   const reduce = useReducedMotion()
-  const isDraggable = draggable && !staticSelection && !disabled
+  const isDraggable = !linkMode && draggable && !staticSelection && !disabled
 
   const trackRef = useRef(null)
   const itemRefs = useRef([])
@@ -300,18 +302,30 @@ export default function RubberSegment({
     itemRefs.current[next]?.focus()
   }
 
+  const handleLinkClick = (e, i) => {
+    if (disabled) {
+      e.preventDefault()
+      return
+    }
+    const from = committed.current
+    commit(i)
+    if (reduce) jumpTo(i)
+    else travel(from, i)
+  }
+
   const preset = SIZES[size] || SIZES.md
   const trackHeight = height ?? preset.height
 
   return (
     <div
       ref={trackRef}
-      role="radiogroup"
+      role={linkMode ? 'group' : 'radiogroup'}
       aria-label={ariaLabel}
       aria-disabled={disabled || undefined}
       data-equal={equalSlots ? '' : undefined}
       data-draggable={isDraggable ? '' : undefined}
       data-static={staticSelection ? '' : undefined}
+      data-links={linkMode ? '' : undefined}
       className={`rubber-segment${className ? ` ${className}` : ''}`}
       style={{
         '--rs-track': trackColor,
@@ -331,25 +345,45 @@ export default function RubberSegment({
       onPointerCancel={handlePointerCancel}
       onLostPointerCapture={handlePointerCancel}
     >
-      {list.map((item, i) => (
-        <button
-          key={item.value}
-          ref={(el) => {
-            itemRefs.current[i] = el
-          }}
-          type="button"
-          role="radio"
-          aria-checked={i === index}
-          tabIndex={i === index ? 0 : -1}
-          disabled={disabled}
-          className="rubber-segment__item"
-          onPointerDown={(e) => handlePointerDown(e, i)}
-          onKeyDown={handleKeyDown}
-        >
-          {item.icon}
-          {item.label}
-        </button>
-      ))}
+      {list.map((item, i) => {
+        const setRef = (el) => {
+          itemRefs.current[i] = el
+        }
+        if (item.to) {
+          return (
+            <Link
+              key={item.value}
+              ref={setRef}
+              to={item.to}
+              aria-current={i === index ? 'page' : undefined}
+              aria-disabled={disabled || undefined}
+              tabIndex={disabled ? -1 : undefined}
+              className="rubber-segment__item"
+              onClick={(e) => handleLinkClick(e, i)}
+            >
+              {item.icon}
+              {item.label}
+            </Link>
+          )
+        }
+        return (
+          <button
+            key={item.value}
+            ref={setRef}
+            type="button"
+            role="radio"
+            aria-checked={i === index}
+            tabIndex={i === index ? 0 : -1}
+            disabled={disabled}
+            className="rubber-segment__item"
+            onPointerDown={(e) => handlePointerDown(e, i)}
+            onKeyDown={handleKeyDown}
+          >
+            {item.icon}
+            {item.label}
+          </button>
+        )
+      })}
       <Motion.div className="rubber-segment__thumb" aria-hidden="true" style={{ clipPath }}>
         {list.map((item) => (
           <span key={item.value} className="rubber-segment__item rubber-segment__copy">
