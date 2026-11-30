@@ -81,7 +81,7 @@ export default function FeedFilters({ posts, groups, value, onChange, lockGroup 
       </div>
 
       {open && (
-        <div className="grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-panel p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="popover-motion relative z-30 grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-panel p-4 sm:grid-cols-2 lg:grid-cols-3">
           <label className="block text-xs font-semibold text-white/60">
             Flair
             <Select value={value.flair} onChange={set('flair')} className="border-white/20">

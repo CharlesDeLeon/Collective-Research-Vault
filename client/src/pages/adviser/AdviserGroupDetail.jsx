@@ -296,7 +296,7 @@ export default function AdviserGroupDetail() {
         <div className={`${glass} p-5 sm:p-6 space-y-4`}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-lg font-bold">Members ({members.length})</h2>
-            <div className="relative w-full sm:w-64">
+            <div className={`relative w-full sm:w-64 ${memberResults.length > 0 ? 'z-30' : ''}`}>
               <input
                 value={memberSearch}
                 onChange={(e) => searchMembers(e.target.value)}
@@ -304,7 +304,7 @@ export default function AdviserGroupDetail() {
                 className="h-10 w-full rounded-xl border border-white/15 bg-white/5 px-4 text-sm text-white outline-none focus:border-gold/50"
               />
               {memberResults.length > 0 && (
-                <ul className="absolute z-10 mt-1 max-h-40 w-full overflow-y-auto rounded-xl border border-white/10 bg-navy-900/95 shadow-lg">
+                <ul className="popover-motion absolute z-20 mt-1 max-h-40 w-full overflow-y-auto rounded-xl border border-white/10 bg-navy-900/95 shadow-lg">
                   {memberResults.map((s) => (
                     <li key={s.user_id}>
                       <button

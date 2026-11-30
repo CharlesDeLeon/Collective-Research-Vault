@@ -6,6 +6,7 @@ import { Hexagon } from '../../components/ui/hexagon'
 import '../../components/login/belt.css'
 import { SearchIcon } from '../../components/dashboard/icons'
 import { fetchGalleryPapers, normalizeGalleryPaper } from '../../services/galleryService'
+import SplitText from '../../components/reactbits/SplitText'
 
 const FEATURED_COUNT = 3
 
@@ -45,13 +46,27 @@ export default function Landing() {
         size={34}
         speed={1.2}
       />
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 sm:px-8">
+      <div data-page-content className="relative z-10 mx-auto max-w-7xl px-4 pb-16 sm:px-8">
         <GalleryNavbar />
 
         <section className="pb-4 pt-8 sm:pt-14">
-          <h1 className="m-0 max-w-3xl text-[2rem] font-semibold leading-tight sm:text-5xl">
-            The vault for our students’ research
-          </h1>
+          <SplitText
+            tag="h1"
+            text="The vault for our students’ research"
+            className="m-0 max-w-3xl text-[2rem] font-semibold leading-tight sm:text-5xl"
+            effect="rise"
+            splitType="words"
+            trigger="load"
+            delay={28}
+            duration={1.1}
+            staggerFrom="start"
+            hoverEffect="none"
+            loop={false}
+            mask
+            threshold={0.1}
+            rootMargin="-100px"
+            textAlign="left"
+          />
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
             Read titles, research overviews and citations of finished theses and capstone projects. No account needed.
           </p>

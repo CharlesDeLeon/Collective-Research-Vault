@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import GalleryNavbar from '../../components/gallery/GalleryNavbar'
+import SplitText from '../../components/reactbits/SplitText'
 import { SITE_INFO } from '../../utils/siteInfo'
 
 const STEPS = [
@@ -12,11 +13,27 @@ const STEPS = [
 export default function About() {
   const { contactEmail, contactOffice } = SITE_INFO
   return (
-    <div className="min-h-screen bg-linear-to-br from-navy-900 to-navy-500 font-display text-white">
-      <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
+    <div className="relative isolate min-h-screen overflow-hidden bg-page font-display text-fg">
+      <div data-page-content className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
         <GalleryNavbar />
         <div className="mx-auto max-w-5xl">
-        <h1 className="mb-0 mt-6 text-[1.75rem] font-semibold leading-tight sm:text-[2.5rem]">About CORE-V</h1>
+        <SplitText
+          tag="h1"
+          text="About CORE-V"
+          className="mb-0 mt-6 text-[1.75rem] font-semibold leading-tight sm:text-[2.5rem]"
+          effect="rise"
+          splitType="words"
+          trigger="load"
+          delay={28}
+          duration={1.1}
+          staggerFrom="start"
+          hoverEffect="none"
+          loop={false}
+          mask
+          threshold={0.1}
+          rootMargin="-100px"
+          textAlign="left"
+        />
         <p className="mb-0 mt-4 max-w-3xl text-base leading-[1.75] text-white/90">
           CORE-V is the Collective Research Vault: a place where senior high school research is kept, reviewed by
           advisers and shared with readers. Anyone can browse titles, research overviews and keywords. Full papers are shared

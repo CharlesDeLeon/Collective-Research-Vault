@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import useOverlayClose from '../../hooks/useOverlayClose'
 import {
   listMyGroups,
   getGroup,
@@ -125,6 +126,8 @@ export default function AdviserGroups() {
     setMembersLoading(false)
   }, [])
 
+  const { close: closeOverlay, state: overlayState } = useOverlayClose(closeModal)
+
   useEffect(() => {
     if (!modalOpen) return undefined
     const previous = document.activeElement
@@ -132,7 +135,7 @@ export default function AdviserGroups() {
     document.body.style.overflow = 'hidden'
     modalRef.current?.querySelector('input:not([readonly]), textarea')?.focus()
     const onKey = (e) => {
-      if (e.key === 'Escape') closeModal()
+      if (e.key === 'Escape') closeOverlay()
     }
     document.addEventListener('keydown', onKey)
     return () => {
@@ -140,7 +143,7 @@ export default function AdviserGroups() {
       document.body.style.overflow = overflow
       if (previous instanceof HTMLElement) previous.focus()
     }
-  }, [modalOpen, closeModal])
+  }, [modalOpen, closeOverlay])
 
   useEffect(() => {
     const targetId = searchParams.get('edit')
@@ -346,18 +349,20 @@ export default function AdviserGroups() {
       {modalOpen &&
         createPortal(
         <div
+          data-state={overlayState}
           onMouseDown={(e) => {
-            if (e.target === e.currentTarget) closeModal()
+            if (e.target === e.currentTarget) closeOverlay()
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm"
+          className="overlay-motion fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm"
         >
           <div
             ref={modalRef}
+            data-state={overlayState}
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={editTarget ? 'Edit group' : 'Create group'}
-            className="w-full max-w-2xl rounded-2xl border border-white/10 bg-modal p-5 shadow-2xl shadow-black/30 sm:p-6"
+            className="dialog-motion w-full max-w-2xl rounded-2xl border border-white/10 bg-modal p-5 shadow-2xl shadow-black/30 sm:p-6"
           >
             <h2 className="mb-4 mt-0 text-xl font-bold">{editTarget ? 'Edit group' : 'Create group'}</h2>
 
@@ -528,7 +533,7 @@ export default function AdviserGroups() {
             <div className="mt-6 flex justify-end gap-3">
               <button
                 type="button"
-                onClick={closeModal}
+                onClick={closeOverlay}
                 className="h-11 rounded-xl border border-white/15 px-5 text-sm font-semibold text-white/70 transition hover:text-white"
               >
                 Cancel

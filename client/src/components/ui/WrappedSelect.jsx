@@ -150,7 +150,7 @@ export default function WrappedSelect({
     className || `border ${error || invalid ? 'border-danger' : 'border-select-line'} bg-select-bg px-3 py-2.5 text-input-fg`
 
   return (
-    <div ref={box} className={`min-w-0 ${wrapperClassName}`}>
+    <div ref={box} className={`relative min-w-0 ${open ? 'z-30' : ''} ${wrapperClassName}`}>
       {label && (
         <label htmlFor={uid} className={labelClassName}>
           {label}
@@ -187,7 +187,7 @@ export default function WrappedSelect({
           <div
             id={listId}
             role="listbox"
-            className={`absolute left-0 right-0 top-full z-20 mt-1 w-full min-w-0 max-w-full rounded-lg border ${
+            className={`popover-motion absolute left-0 right-0 top-full z-20 mt-1 w-full min-w-0 max-w-full rounded-lg border ${
               student ? 'border-white/15 bg-navy-900' : 'border-select-line bg-option-bg'
             } p-1 popover-shadow`}
           >

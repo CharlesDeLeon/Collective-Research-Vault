@@ -1,13 +1,16 @@
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
+import useOverlayClose from '../../hooks/useOverlayClose'
 import { CloseIcon } from '../dashboard/icons'
 import FilterFields from './FilterFields'
 
 export default function FilterSheet({ open, onClose, g }) {
+  const { close, state } = useOverlayClose(onClose, open)
+
   useEffect(() => {
     if (!open) return undefined
     const esc = (e) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') close()
     }
     document.addEventListener('keydown', esc)
     const overflow = document.body.style.overflow
@@ -16,7 +19,7 @@ export default function FilterSheet({ open, onClose, g }) {
       document.removeEventListener('keydown', esc)
       document.body.style.overflow = overflow
     }
-  }, [open, onClose])
+  }, [open, close])
 
   if (!open) return null
 
@@ -25,14 +28,16 @@ export default function FilterSheet({ open, onClose, g }) {
       <button
         type="button"
         aria-label="Close filters"
-        onClick={onClose}
-        className="absolute inset-0 bg-sheet-overlay"
+        onClick={close}
+        data-state={state}
+        className="overlay-motion absolute inset-0 bg-sheet-overlay"
       />
       <section
+        data-state={state}
         role="dialog"
         aria-modal="true"
         aria-label="Filters"
-        className="absolute inset-x-0 bottom-0 flex max-h-[90dvh] flex-col rounded-t-3xl border border-b-0 border-line-strong bg-sheet-bg sheet-shadow"
+        className="sheet-motion absolute inset-x-0 bottom-0 flex max-h-[90dvh] flex-col rounded-t-3xl border border-b-0 border-line-strong bg-sheet-bg sheet-shadow"
       >
         <div className="flex justify-center pt-2.5">
           <span className="h-1.5 w-10 rounded-full bg-fg/35" />
@@ -42,7 +47,7 @@ export default function FilterSheet({ open, onClose, g }) {
           <button
             type="button"
             aria-label="Close filters"
-            onClick={onClose}
+            onClick={close}
             className="grid size-11 place-items-center rounded-full bg-fg/10 text-fg"
           >
             <CloseIcon className="size-4.5" />
@@ -54,8 +59,7 @@ export default function FilterSheet({ open, onClose, g }) {
             onToggle={g.toggle}
             searches={g.popularSearches}
             onSearch={g.applySearch}
-            rowClass="min-h-12 text-base"
-            boxClass="size-5.5"
+            compact
           />
         </div>
         <div className="flex gap-3 border-t border-line-soft px-5 pb-6 pt-3">
@@ -68,7 +72,7 @@ export default function FilterSheet({ open, onClose, g }) {
           </button>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
             className="min-h-13 flex-1 rounded-xl bg-cta text-base font-semibold text-cta-fg"
           >
             Show results

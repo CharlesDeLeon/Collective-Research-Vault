@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import useForum from '../../context/useForum'
+import useOverlayClose from '../../hooks/useOverlayClose'
 import ProfileTrigger from '../profile/ProfileTrigger'
 import { ROUTES } from './constants'
 import Logo from '../Logo'
@@ -148,7 +149,7 @@ export default function Sidebar({ user, onLogout, navItems = STUDENT_NAV, roleLa
 export function MobileNav({ onOpenMenu }) {
   return (
     <div className="flex items-center justify-between font-display lg:hidden">
-      <Link to="/" className="flex items-center gap-2" aria-label="Home">
+      <Link to="/" className="flex items-center gap-2" aria-label="CORE V home">
         <Logo className="size-10 sm:size-11 shrink-0 text-gold" />
         <span className="text-lg font-bold tracking-wide">
           CORE <span className="text-gold">V</span>
@@ -180,6 +181,7 @@ export function MobileDrawer({
 }) {
   const closeRef = useRef(null)
   const { pathname } = useLocation()
+  const { close, state } = useOverlayClose(onClose, open)
 
   useEffect(() => {
     if (!open) return undefined
@@ -188,7 +190,7 @@ export function MobileDrawer({
     document.body.style.overflow = 'hidden'
     closeRef.current?.focus()
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') close()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => {
@@ -196,7 +198,7 @@ export function MobileDrawer({
       document.body.style.overflow = overflow
       if (previous instanceof HTMLElement) previous.focus()
     }
-  }, [open, onClose])
+  }, [open, close])
 
   if (!open) return null
 
@@ -204,15 +206,21 @@ export function MobileDrawer({
 
   return createPortal(
     <div className="fixed inset-0 z-50 font-display text-white lg:hidden">
-      <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+      <div
+        aria-hidden="true"
+        onClick={close}
+        data-state={state}
+        className="overlay-motion absolute inset-0 bg-black/60 backdrop-blur-sm"
+      />
       <aside
+        data-state={state}
         role="dialog"
         aria-modal="true"
         aria-label="Navigation"
-        className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col overflow-hidden border-r border-white/10 bg-navy-900 p-5 shadow-2xl shadow-black/40"
+        className="drawer-motion absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col overflow-hidden border-r border-white/10 bg-navy-900 p-5 shadow-2xl shadow-black/40"
       >
         <div className="flex shrink-0 items-center justify-between pb-6">
-          <Link to="/" onClick={onClose} className="flex items-center gap-2" aria-label="Home">
+          <Link to="/" onClick={onClose} className="flex items-center gap-2" aria-label="CORE V home">
             <Logo className="size-10 sm:size-11 shrink-0 text-gold" />
             <span className="text-lg font-bold tracking-wide">
               CORE <span className="text-gold">V</span>
@@ -221,7 +229,7 @@ export function MobileDrawer({
           <button
             ref={closeRef}
             type="button"
-            onClick={onClose}
+            onClick={close}
             aria-label="Close menu"
             className="grid size-10 shrink-0 place-items-center rounded-full border border-white/15 text-white/80 transition hover:bg-white/10"
           >

@@ -16,7 +16,7 @@ export default function StudentLayout() {
           <Sidebar user={user} onLogout={logout} />
           <div className="min-w-0 flex-1">
             <MobileNav onOpenMenu={() => setMenuOpen(true)} />
-            <main className="mt-6 lg:mt-0">
+            <main data-page-content className="mt-6 lg:mt-0">
               <Outlet />
             </main>
           </div>

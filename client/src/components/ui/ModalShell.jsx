@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import useOverlayClose from '../../hooks/useOverlayClose'
 import { CloseIcon } from '../dashboard/icons'
 
 const FOCUSABLE = 'button:not([disabled]), textarea, input:not([disabled])'
@@ -7,6 +8,7 @@ const FOCUSABLE = 'button:not([disabled]), textarea, input:not([disabled])'
 export default function ModalShell({ title, icon: Icon, onClose, children }) {
   const titleId = useId()
   const dialogRef = useRef(null)
+  const { close, state } = useOverlayClose(onClose)
 
   useEffect(() => {
     const previous = document.activeElement
@@ -16,7 +18,7 @@ export default function ModalShell({ title, icon: Icon, onClose, children }) {
 
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
-        onClose()
+        close()
         return
       }
       if (e.key !== 'Tab' || !dialogRef.current) return
@@ -39,21 +41,23 @@ export default function ModalShell({ title, icon: Icon, onClose, children }) {
       document.body.style.overflow = overflow
       if (previous instanceof HTMLElement) previous.focus()
     }
-  }, [onClose])
+  }, [close])
 
   return createPortal(
     <div
+      data-state={state}
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose()
+        if (e.target === e.currentTarget) close()
       }}
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-overlay p-4 font-display text-fg backdrop-blur-xl"
+      className="overlay-motion fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-overlay p-4 font-display text-fg backdrop-blur-xl"
     >
       <div
         ref={dialogRef}
+        data-state={state}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-[34rem] rounded-2xl border border-modal-line bg-modal-surface p-4 modal-shadow"
+        className="dialog-motion w-full max-w-[34rem] rounded-2xl border border-modal-line bg-modal-surface p-4 modal-shadow"
       >
         <div className="flex items-center justify-between gap-3">
           <h2
@@ -65,7 +69,7 @@ export default function ModalShell({ title, icon: Icon, onClose, children }) {
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
             className="flex shrink-0 items-center gap-2 rounded-full border border-danger-border bg-danger-bg px-4 py-1.5 text-sm text-danger-fg transition hover:bg-danger-bg-hover"
           >
             <CloseIcon className="size-3.5 text-danger" strokeWidth={2.4} />

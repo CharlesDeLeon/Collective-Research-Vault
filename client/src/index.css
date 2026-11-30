@@ -55,6 +55,7 @@
   --color-primary-fg: #FFFFFF;
   --color-link: #2F4BAA;
   --color-link-hover: #213062;
+  --color-on-link: #FFFFFF;
   --color-accent: #4362C8;
   --color-avatar-bg: #4362C8;
   --color-avatar-fg: #FFFFFF;
@@ -215,6 +216,7 @@
   --color-primary-fg: #1F2A5C;
   --color-link: #FFBD42;
   --color-link-hover: #FFCA5C;
+  --color-on-link: #1F2A5C;
   --color-accent: #FFBD42;
   --color-avatar-bg: #FBBF24;
   --color-avatar-fg: #324996;
@@ -417,12 +419,13 @@ input[type="password"]::-webkit-textfield-decoration-container {
   pointer-events: none;
 }
 
-/* Route transition. Persistent chrome (navbar, sidebar) is excluded so it
-   never moves or fades while the page content enters. */
-@keyframes page-in {
+/* Route transition. Pages opt in by marking their content with
+   `data-page-content`. Persistent chrome (navbar, sidebar, mobile nav) is
+   never marked, so it stays completely still while the page enters. */
+@keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(0.5rem);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -430,18 +433,268 @@ input[type="password"]::-webkit-textfield-decoration-container {
   }
 }
 
-.page-transition > div:has(> header) > :not(header),
-.page-transition > div > div:has(> header) > :not(header),
-.page-transition > div:has(> aside) > :not(aside),
-.page-transition > div:not(:has(header)):not(:has(aside)) > * {
-  animation: page-in 240ms ease-out both;
+.animate-fade-in {
+  animation: fadeIn 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page-transition [data-page-content] > :not(header):not(aside):not([data-page-chrome]),
+.page-transition > div:not([data-page-content]):not(:has([data-page-content])) > :not(header):not(aside):not([data-page-chrome]) {
+  animation: fadeIn 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* React Bits integration styles. */
+
+/* Smooth, reduced-motion-safe press feedback for interactive controls. */
+.press-feedback {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transform: translateZ(0);
+  transition:
+    transform 300ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 200ms ease,
+    border-color 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.press-feedback::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--press-x, 50%) var(--press-y, 50%),
+    rgb(255 255 255 / 0.32),
+    transparent 68%
+  );
+  opacity: 0;
+  transform: scale(0.55);
+  transition:
+    opacity 260ms ease,
+    transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+
+.press-feedback[data-pressed='true'] {
+  transform: scale(0.94);
+  transition-duration: 110ms, 200ms, 200ms;
+}
+
+.press-feedback[data-pressed='true']::after {
+  opacity: 1;
+  transform: scale(1);
+  transition-duration: 90ms, 220ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-transition > div:has(> header) > :not(header),
-  .page-transition > div > div:has(> header) > :not(header),
-  .page-transition > div:has(> aside) > :not(aside),
-  .page-transition > div:not(:has(header)):not(:has(aside)) > * {
+  .press-feedback,
+  .press-feedback::after,
+  .press-feedback[data-pressed='true'],
+  .press-feedback[data-pressed='true']::after {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Like control mirrors the adjacent Reply button: same pill geometry,
+   1px hairline border and text-sm typography. Colors use the theme-aware
+   white bridge so light mode does not leave a white pill on a light page. */
+.forum-like {
+  --ph-line: color-mix(in srgb, var(--color-white) 25%, transparent);
+}
+
+.forum-like .pulse-heart__pill {
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  gap: 0.5rem;
+  border: 1px solid var(--ph-line);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .forum-like:hover .pulse-heart__pill {
+    background: color-mix(in srgb, var(--color-white) 10%, transparent);
+  }
+}
+
+.forum-like .pulse-heart__count {
+  align-items: center;
+  height: 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: normal;
+}
+
+/* Static digits and rolling digits must share the same line box, otherwise
+   the text drops a few pixels when the roll finishes and state settles. */
+.forum-like .pulse-heart__count > span {
+  line-height: 1;
+}
+
+.forum-like .pulse-heart__slot {
+  height: 1em;
+}
+
+.rubber-segment--gallery {
+  width: 100%;
+  border: 0.094rem solid var(--color-control-line-soft);
+  --rs-font: 0.8125rem;
+}
+
+.rubber-segment--gallery .rubber-segment__item {
+  padding-inline: 0.5rem;
+}
+
+@media (min-width: 40rem) {
+  .rubber-segment--gallery {
+    width: auto;
+    --rs-font: 1rem;
+  }
+  .rubber-segment--gallery .rubber-segment__item {
+    padding-inline: 1.25rem;
+  }
+}
+
+.gallery-filter-check,
+.consent-check {
+  width: 100%;
+}
+
+.gallery-filter-check .spring-check__label,
+.consent-check .spring-check__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.gallery-filter-check .spring-check__word {
+  display: block;
+  width: 100%;
+}
+
+.gallery-filter-check--sheet {
+  min-height: 3rem;
+}
+
+.consent-check {
+  align-items: flex-start;
+}
+
+.consent-check .spring-check__press {
+  margin-top: 0.125rem;
+}
+
+.forum-like {
+  min-height: 2.5rem;
+}
+
+.forum-like .pulse-heart__count {
+  font-size: 0.875rem;
+}
+
+/* Dialog / popup motion extracted from the Base UI dialog foundation.
+   Backdrop fades in 300ms; surfaces ease in 440ms and out 220ms. */
+:where(.overlay-motion, .dialog-motion, .sheet-motion, .drawer-motion, .popover-motion) {
+  --motion-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-enter: 440ms;
+  --motion-exit: 220ms;
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: scale(0.965); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes dialog-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.965); }
+}
+
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sheet-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes drawer-in {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes drawer-out {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-14px); }
+}
+
+@keyframes popover-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.overlay-motion {
+  animation: overlay-in 300ms var(--motion-ease) both;
+}
+
+.dialog-motion {
+  animation: dialog-in var(--motion-enter) var(--motion-ease) both;
+}
+
+.sheet-motion {
+  animation: sheet-in var(--motion-enter) var(--motion-ease) both;
+}
+
+.drawer-motion {
+  animation: drawer-in var(--motion-enter) var(--motion-ease) both;
+}
+
+.popover-motion {
+  animation: popover-in var(--motion-exit) var(--motion-ease) both;
+}
+
+.overlay-motion[data-state='ending'] {
+  animation: overlay-out var(--motion-exit) var(--motion-ease) both;
+}
+
+.dialog-motion[data-state='ending'] {
+  animation: dialog-out var(--motion-exit) var(--motion-ease) both;
+}
+
+.sheet-motion[data-state='ending'] {
+  animation: sheet-out var(--motion-exit) var(--motion-ease) both;
+}
+
+.drawer-motion[data-state='ending'] {
+  animation: drawer-out var(--motion-exit) var(--motion-ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .page-transition [data-page-content] > :not(header):not(aside):not([data-page-chrome]),
+  .page-transition > div:not([data-page-content]):not(:has([data-page-content])) > :not(header):not(aside):not([data-page-chrome]),
+  .overlay-motion,
+  .dialog-motion,
+  .sheet-motion,
+  .drawer-motion,
+  .popover-motion,
+  .overlay-motion[data-state='ending'],
+  .dialog-motion[data-state='ending'],
+  .sheet-motion[data-state='ending'],
+  .drawer-motion[data-state='ending'] {
     animation: none;
   }
 }

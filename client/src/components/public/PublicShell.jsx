@@ -12,7 +12,7 @@ export default function PublicShell({ children, wide = false }) {
           </Link>
           <ThemeToggle className="ml-auto" />
         </header>
-        <main>{children}</main>
+        <main data-page-content>{children}</main>
       </div>
     </div>
   )
