@@ -5,6 +5,7 @@ import Login from './pages/Login'
 import ResearchGallery from './pages/ResearchGallery'
 import GalleryPaper from './pages/GalleryPaper'
 import About from './pages/public/About'
+import Privacy from './pages/public/Privacy'
 import RequestSubmitted from './pages/public/RequestSubmitted'
 import RequestStatus from './pages/public/RequestStatus'
 import AccessLink from './pages/public/AccessLink'
@@ -81,6 +82,7 @@ function App() {
           <Route path="/gallery" element={<ResearchGallery />} />
           <Route path="/paper/:slug" element={<GalleryPaper />} />
           <Route path="/about" element={<About />} />
+           <Route path="/privacy" element={<Privacy />} />
           <Route path="/request/submitted" element={<RequestSubmitted />} />
           <Route path="/access/status" element={<RequestStatus />} />
           <Route path="/access/status/:ref" element={<RequestStatus />} />

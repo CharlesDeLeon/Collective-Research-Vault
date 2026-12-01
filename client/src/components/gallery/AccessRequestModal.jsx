@@ -6,6 +6,7 @@ import { DocIcon } from '../dashboard/icons'
 import SpringCheck from '../reactbits/SpringCheck'
 import useAuth from '../../context/useAuth'
 import { submitAccessRequest } from '../../services/accessRequestService'
+import PrivacyNotice from '../public/PrivacyNotice'
 
 const PURPOSE_MIN = 20
 const PURPOSE_MAX = 1000
@@ -152,6 +153,7 @@ export default function AccessRequestModal({ paper, onClose }) {
             We couldn’t send your request. Please try again.
           </p>
         )}
+        <PrivacyNotice className="mt-4" />
         <button
           type="submit"
           disabled={status === 'sending'}

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import useAuth from '../../context/useAuth'
 import { validatePanelistInvite, acceptPanelistInvite } from '../../services/inviteService'
 import ErrorBanner from '../../components/ui/ErrorBanner'
+import PrivacyNotice from '../../components/public/PrivacyNotice'
 
 export default function InviteAccept() {
   const { token } = useParams()
@@ -150,6 +151,8 @@ export default function InviteAccept() {
         </label>
 
         {formError && <p className="max-w-full min-w-0 text-xs text-rose-300">{formError}</p>}
+
+        <PrivacyNotice />
 
         <button
           type="submit"
