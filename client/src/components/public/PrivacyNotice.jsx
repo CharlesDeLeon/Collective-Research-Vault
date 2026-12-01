@@ -12,4 +12,3 @@ export default function PrivacyNotice({ className = '' }) {
     </p>
   )
 }
-EOF
