@@ -10,6 +10,17 @@ import PrivacyNotice from '../public/PrivacyNotice'
 
 const PURPOSE_MIN = 20
 const PURPOSE_MAX = 1000
+
+const PURPOSE_OPTIONS = [
+  { value: 'literature_review', label: 'Literature review / related work' },
+  { value: 'academic_research', label: 'Academic research' },
+  { value: 'teaching', label: 'Teaching / classroom use' },
+  { value: 'citation', label: 'Citation / referencing' },
+  { value: 'collaboration', label: 'Collaboration with the authors' },
+  { value: 'policy', label: 'Policy / decision-making' },
+  { value: 'personal_learning', label: 'Personal interest / learning' },
+  { value: 'other', label: 'Other (please specify)' },
+]
 const NAME_MAX = 100
 const INSTITUTION_MAX = 150
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -19,7 +30,8 @@ function validate(v) {
   if (!v.name.trim()) errors.name = 'Enter your full name.'
   if (!EMAIL_RE.test(v.email.trim())) errors.email = 'Enter a valid email address.'
   if (!v.institution.trim()) errors.institution = 'Enter your institution.'
-  if (v.purpose.trim().length < PURPOSE_MIN) {
+  if (!v.purpose) errors.purpose = 'Please select a purpose.'
+  else if (v.purpose === 'other' && v.purposeDetail.trim().length < PURPOSE_MIN) {
     errors.purpose = `Please explain in at least ${PURPOSE_MIN} characters.`
   }
   if (!v.consent) errors.consent = 'Please agree to continue.'
@@ -36,6 +48,7 @@ export default function AccessRequestModal({ paper, onClose }) {
     email: user?.email ?? '',
     institution: '',
     purpose: '',
+    purposeDetail: '',
     consent: false,
   })
   const [errors, setErrors] = useState({})
@@ -59,11 +72,15 @@ export default function AccessRequestModal({ paper, onClose }) {
     if (Object.keys(found).length) return
     setStatus('sending')
     try {
+      const chosen = PURPOSE_OPTIONS.find((o) => o.value === values.purpose)
+      const purposeText = values.purpose === 'other'
+        ? values.purposeDetail.trim()
+        : (chosen?.label ?? values.purpose)
       const { ref } = await submitAccessRequest(paper.slug, {
         name: values.name.trim(),
         email: values.email.trim(),
         institution: values.institution.trim(),
-        purpose: values.purpose.trim(),
+        purpose: purposeText,
         consent: values.consent,
       })
       navigate(`/request/submitted?ref=${encodeURIComponent(ref)}`)
@@ -113,17 +130,31 @@ export default function AccessRequestModal({ paper, onClose }) {
             />
           </Field>
           <Field label="Purpose" error={errors.purpose}>
-            <textarea
-              rows={5}
-              maxLength={PURPOSE_MAX}
+            <select
               value={values.purpose}
               onChange={set('purpose')}
-              placeholder="State why you need access to this paper and how you plan to use it."
-              className={`${inputCls} h-auto min-h-32 resize-y py-3 leading-relaxed ${border(errors.purpose)}`}
-            />
-            <span className="mt-1 block text-right text-xs text-fg-ghost">
-              {values.purpose.length}/{PURPOSE_MAX}
-            </span>
+              className={`${inputCls} ${border(errors.purpose)}`}
+            >
+              <option value="">Select a reason…</option>
+              {PURPOSE_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+            {values.purpose === 'other' && (
+              <>
+                <textarea
+                  rows={4}
+                  maxLength={PURPOSE_MAX}
+                  value={values.purposeDetail}
+                  onChange={set('purposeDetail')}
+                  placeholder="Please describe your purpose in at least 20 characters."
+                  className={`${inputCls} mt-2 h-auto min-h-24 resize-y py-3 leading-relaxed ${border(errors.purpose)}`}
+                />
+                <span className="mt-1 block text-right text-xs text-fg-ghost">
+                  {values.purposeDetail.length}/{PURPOSE_MAX}
+                </span>
+              </>
+            )}
           </Field>
           <div>
             <SpringCheck
