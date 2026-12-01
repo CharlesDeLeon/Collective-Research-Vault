@@ -7,6 +7,7 @@ import FileDropzone, { validateFile } from '../../components/upload/FileDropzone
 import GroupSelect from '../../components/group/GroupSelect'
 import { getMyGroups as fetchMyGroups, uploadPaper, replacePaperFile } from '../../services/uploadService'
 import { getPaperDetail, updatePaper } from '../../services/paperService'
+import PrivacyNotice from '../../components/public/PrivacyNotice'
 import { canEdit, splitList } from '../../utils/paperRules'
 
 const TITLE_MAX = 300
@@ -247,6 +248,8 @@ function PaperFormBody({ groups, paper }) {
           {submitError}
         </p>
       )}
+
+      <PrivacyNotice className="mt-6" />
 
       <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Link

@@ -6,6 +6,7 @@ import { UsersIcon } from '../dashboard/icons'
 import { listAdminGroups } from '../../services/adminService'
 import { ROLE_OPTIONS, ROLE_LABELS } from '../../utils/adminRoles'
 import { backendSupport, unsupportedNote } from '../../services/backendSupport'
+import PrivacyNotice from '../public/PrivacyNotice'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -176,6 +177,8 @@ export default function UserFormModal({ user, onSubmit, onClose }) {
             {unsupportedNote.adminResetPassword}
           </p>
         )}
+
+        <PrivacyNotice className="pt-1" />
 
         <div className="grid grid-cols-2 gap-3 pt-1">
           <button

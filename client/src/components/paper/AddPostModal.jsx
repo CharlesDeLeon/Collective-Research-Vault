@@ -4,6 +4,7 @@ import useOverlayClose from '../../hooks/useOverlayClose'
 import { CloseIcon, CommentPlusIcon } from '../dashboard/icons'
 import { getMyPapers } from '../../services/paperService'
 import WrappedSelect from '../ui/WrappedSelect'
+import PrivacyNotice from '../public/PrivacyNotice'
 
 const FOCUSABLE = 'button:not([disabled]), textarea, input, select'
 const TYPES = [
@@ -217,6 +218,8 @@ export default function AddPostModal({ firstName, preset = {}, onClose, onSubmit
             )}
           </label>
         )}
+
+        <PrivacyNotice className="mt-3" />
 
         <button
           type="submit"
