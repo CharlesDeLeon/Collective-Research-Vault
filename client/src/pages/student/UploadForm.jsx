@@ -8,7 +8,7 @@ import GroupSelect from '../../components/group/GroupSelect'
 import { getMyGroups as fetchMyGroups, uploadPaper, replacePaperFile } from '../../services/uploadService'
 import { getPaperDetail, updatePaper } from '../../services/paperService'
 import PrivacyNotice from '../../components/public/PrivacyNotice'
-import { canEdit, splitList } from '../../utils/paperRules'
+import { canEdit } from '../../utils/paperRules'
 
 const TITLE_MAX = 300
 const ABSTRACT_MIN = 50
@@ -47,9 +47,11 @@ function PaperFormBody({ groups, paper }) {
     return groups.length === 1 ? groups[0].id : ''
   })
   const [title, setTitle] = useState(paper?.title ?? '')
-  const [authors, setAuthors] = useState(paper ? paper.authors.join(', ') : (user?.name ?? ''))
+  const [authors, setAuthors] = useState(paper ? (paper.authors ?? []) : (user?.name ? [user.name] : []))
+  const [authorInput, setAuthorInput] = useState('')
   const [abstract, setAbstract] = useState(paper?.abstract ?? '')
-  const [keywords, setKeywords] = useState(paper ? paper.keywords.join(', ') : '')
+  const [keywords, setKeywords] = useState(paper ? (paper.keywords ?? []) : [])
+  const [keywordInput, setKeywordInput] = useState('')
   const [videoUrl, setVideoUrl] = useState(paper?.videoUrl ?? '')
 
   const [file, setFile] = useState(null)
@@ -59,8 +61,23 @@ function PaperFormBody({ groups, paper }) {
   const [submitError, setSubmitError] = useState('')
 
   const group = groups.find((g) => String(g.id) === String(groupId))
-  const keywordList = splitList(keywords)
-  const authorList = splitList(authors)
+  const keywordList = keywords
+  const authorList = authors
+
+  const addAuthor = () => {
+    const v = authorInput.trim()
+    if (!v) return
+    if (!authors.includes(v)) setAuthors((a) => [...a, v])
+    setAuthorInput('')
+  }
+  const removeAuthor = (a) => setAuthors((list) => list.filter((x) => x !== a))
+  const addKeyword = () => {
+    const v = keywordInput.trim().replace(/,+$/, '').trim()
+    if (!v) return
+    if (!keywords.includes(v)) setKeywords((k) => [...k, v])
+    setKeywordInput('')
+  }
+  const removeKeyword = (k) => setKeywords((list) => list.filter((x) => x !== k))
 
   const errors = {
     group: groupId ? '' : 'Select your research group.',
@@ -174,13 +191,33 @@ function PaperFormBody({ groups, paper }) {
         </Field>
 
         <Field label="Author(s)" error={show('authors')}>
-          <input
-            value={authors}
-            onChange={(e) => setAuthors(e.target.value)}
-            maxLength={TITLE_MAX}
-            placeholder="Separate names with commas"
-            className={`${inputCls} ${border(show('authors'))}`}
-          />
+          <div className="flex gap-2">
+            <input
+              value={authorInput}
+              onChange={(e) => setAuthorInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addAuthor() } }}
+              maxLength={TITLE_MAX}
+              placeholder="Type a name and press Add"
+              className={`${inputCls} ${border(show('authors'))}`}
+            />
+            <button
+              type="button"
+              onClick={addAuthor}
+              className="shrink-0 rounded-xl bg-gold/20 px-4 text-sm font-semibold text-gold transition hover:bg-gold/30"
+            >
+              Add
+            </button>
+          </div>
+          {authors.length > 0 && (
+            <ul className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0">
+              {authors.map((a) => (
+                <li key={a} className="flex items-center gap-1 rounded-full border border-gold/60 px-3 py-1 text-xs text-[#FFD27F]">
+                  <span className="max-w-[12rem] truncate">{a}</span>
+                  <button type="button" onClick={() => removeAuthor(a)} aria-label={`Remove ${a}`} className="text-[#FFD27F]/70 hover:text-danger-ink">×</button>
+                </li>
+              ))}
+            </ul>
+          )}
         </Field>
 
         <Field label="Research Overview" error={show('abstract')}>
@@ -199,23 +236,34 @@ function PaperFormBody({ groups, paper }) {
 
         <div className="min-w-0">
           <Field label="Keywords" error={show('keywords')}>
-            <input
-              value={keywords}
-              onChange={(e) => setKeywords(e.target.value)}
-              placeholder="E.g. machine learning, education, AI"
-              className={`${inputCls} ${border(show('keywords'))}`}
-            />
+            <div className="flex gap-2">
+              <input
+                value={keywordInput}
+                onChange={(e) => setKeywordInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addKeyword() } }}
+                placeholder="Type a keyword and press Add"
+                className={`${inputCls} ${border(show('keywords'))}`}
+              />
+              <button
+                type="button"
+                onClick={addKeyword}
+                className="shrink-0 rounded-xl bg-gold/20 px-4 text-sm font-semibold text-gold transition hover:bg-gold/30"
+              >
+                Add
+              </button>
+            </div>
           </Field>
-          {keywordList.length > 0 && (
+          {keywords.length > 0 && (
             <ul className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0">
-              {keywordList.map((k) => (
-                <li key={k} className="max-w-full min-w-0 rounded-full border border-gold/60 px-3 py-1 text-xs text-[#FFD27F] wrap-break-word">
-                  {k}
+              {keywords.map((k) => (
+                <li key={k} className="flex items-center gap-1 rounded-full border border-gold/60 px-3 py-1 text-xs text-[#FFD27F]">
+                  <span className="max-w-[12rem] truncate">{k}</span>
+                  <button type="button" onClick={() => removeKeyword(k)} aria-label={`Remove ${k}`} className="text-[#FFD27F]/70 hover:text-danger-ink">×</button>
                 </li>
               ))}
             </ul>
           )}
-          <p className="mb-0 mt-2 text-xs text-white/50">Separate keywords with commas. Up to {KEYWORDS_MAX}.</p>
+          <p className="mb-0 mt-2 text-xs text-white/50">Up to {KEYWORDS_MAX} keywords.</p>
         </div>
 
         <Field label="Video URL (optional)" error={show('videoUrl')}>
