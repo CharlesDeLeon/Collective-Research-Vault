@@ -7,6 +7,7 @@ import SpringCheck from '../reactbits/SpringCheck'
 import useAuth from '../../context/useAuth'
 import { submitAccessRequest } from '../../services/accessRequestService'
 import PrivacyNotice from '../public/PrivacyNotice'
+import WrappedSelect from '../ui/WrappedSelect'
 
 const PURPOSE_MIN = 20
 const PURPOSE_MAX = 1000
@@ -130,16 +131,14 @@ export default function AccessRequestModal({ paper, onClose }) {
             />
           </Field>
           <Field label="Purpose" error={errors.purpose}>
-            <select
+            <WrappedSelect
               value={values.purpose}
-              onChange={set('purpose')}
-              className={`${inputCls} ${border(errors.purpose)}`}
-            >
-              <option value="">Select a reason…</option>
-              {PURPOSE_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </select>
+              onChange={(v) => setValues((prev) => ({ ...prev, purpose: v }))}
+              items={PURPOSE_OPTIONS.map((o) => ({ id: o.value, name: o.label }))}
+              placeholder="Select a reason…"
+              ariaLabel="Purpose of access request"
+              allowClear={false}
+            />
             {values.purpose === 'other' && (
               <>
                 <textarea
