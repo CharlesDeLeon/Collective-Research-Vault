@@ -71,6 +71,34 @@ function PaperFormBody({ groups, paper }) {
   const keywordList = keywords
   const authorList = authors
 
+  // Fetch group members for author suggestions
+  useEffect(() => {
+    if (!groupId) { setGroupMembers([]); return }
+    let live = true
+    api.get(`/groups/${groupId}`).then((res) => {
+      if (!live) return
+      const members = res.data?.data?.members ?? []
+      setGroupMembers(members.map((m) => m.name).filter(Boolean))
+    }).catch(() => { if (live) setGroupMembers([]) })
+    return () => { live = false }
+  }, [groupId])
+
+  // Fetch existing keywords from the gallery for suggestions
+  useEffect(() => {
+    let live = true
+    fetchGalleryPapers().then((rows) => {
+      if (!live) return
+      const set = new Set()
+      for (const r of rows || []) {
+        for (const k of (r.keywords || [])) {
+          if (k) set.add(String(k).trim())
+        }
+      }
+      setExistingKeywords([...set].sort())
+    }).catch(() => { if (live) setExistingKeywords([]) })
+    return () => { live = false }
+  }, [])
+
   const addAuthor = () => {
     const v = authorInput.trim()
     if (!v) return
@@ -398,34 +426,6 @@ export default function UploadForm() {
       live = false
     }
   }, [key, paperId, reloadKey])
-
-  // Fetch group members for author suggestions
-  useEffect(() => {
-    if (!groupId) { setGroupMembers([]); return }
-    let live = true
-    api.get(`/groups/${groupId}`).then((res) => {
-      if (!live) return
-      const members = res.data?.data?.members ?? []
-      setGroupMembers(members.map((m) => m.name).filter(Boolean))
-    }).catch(() => { if (live) setGroupMembers([]) })
-    return () => { live = false }
-  }, [groupId])
-
-  // Fetch existing keywords from the gallery for suggestions
-  useEffect(() => {
-    let live = true
-    fetchGalleryPapers().then((rows) => {
-      if (!live) return
-      const set = new Set()
-      for (const r of rows || []) {
-        for (const k of (r.keywords || [])) {
-          if (k) set.add(String(k).trim())
-        }
-      }
-      setExistingKeywords([...set].sort())
-    }).catch(() => { if (live) setExistingKeywords([]) })
-    return () => { live = false }
-  }, [])
 
   const ready = state.key === key
   const blocked = ready && paperId && (!state.paper || !canEdit(state.paper.status))
