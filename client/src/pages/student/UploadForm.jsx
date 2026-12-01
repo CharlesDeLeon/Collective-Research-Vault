@@ -5,8 +5,11 @@ import { glass, ROUTES } from '../../components/dashboard/constants'
 import Field, { inputCls } from '../../components/upload/Field'
 import FileDropzone, { validateFile } from '../../components/upload/FileDropzone'
 import GroupSelect from '../../components/group/GroupSelect'
+import WrappedSelect from '../../components/ui/WrappedSelect'
 import { getMyGroups as fetchMyGroups, uploadPaper, replacePaperFile } from '../../services/uploadService'
 import { getPaperDetail, updatePaper } from '../../services/paperService'
+import { fetchGalleryPapers } from '../../services/galleryService'
+import api from '../../services/api'
 import PrivacyNotice from '../../components/public/PrivacyNotice'
 import { canEdit } from '../../utils/paperRules'
 
@@ -49,9 +52,13 @@ function PaperFormBody({ groups, paper }) {
   const [title, setTitle] = useState(paper?.title ?? '')
   const [authors, setAuthors] = useState(paper ? (paper.authors ?? []) : (user?.name ? [user.name] : []))
   const [authorInput, setAuthorInput] = useState('')
+  const [authorPick, setAuthorPick] = useState('')
   const [abstract, setAbstract] = useState(paper?.abstract ?? '')
   const [keywords, setKeywords] = useState(paper ? (paper.keywords ?? []) : [])
   const [keywordInput, setKeywordInput] = useState('')
+  const [keywordPick, setKeywordPick] = useState('')
+  const [groupMembers, setGroupMembers] = useState([])
+  const [existingKeywords, setExistingKeywords] = useState([])
   const [videoUrl, setVideoUrl] = useState(paper?.videoUrl ?? '')
 
   const [file, setFile] = useState(null)
@@ -191,13 +198,27 @@ function PaperFormBody({ groups, paper }) {
         </Field>
 
         <Field label="Author(s)" error={show('authors')}>
+          {groupMembers.length > 0 && (
+            <WrappedSelect
+              value={authorPick}
+              onChange={(v) => {
+                if (v && !authors.includes(v)) setAuthors((a) => [...a, v])
+                setAuthorPick('')
+              }}
+              items={groupMembers.filter((m) => !authors.includes(m)).map((m) => ({ id: m, name: m }))}
+              placeholder="Add from group members…"
+              ariaLabel="Add author from group members"
+              wrapperClassName="mb-2"
+              variant="student"
+            />
+          )}
           <div className="flex gap-2">
             <input
               value={authorInput}
               onChange={(e) => setAuthorInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addAuthor() } }}
               maxLength={TITLE_MAX}
-              placeholder="Type a name and press Add"
+              placeholder="Or type a name and press Add"
               className={`${inputCls} ${border(show('authors'))}`}
             />
             <button
@@ -236,12 +257,26 @@ function PaperFormBody({ groups, paper }) {
 
         <div className="min-w-0">
           <Field label="Keywords" error={show('keywords')}>
+            {existingKeywords.length > 0 && (
+              <WrappedSelect
+                value={keywordPick}
+                onChange={(v) => {
+                  if (v && !keywords.includes(v)) setKeywords((k) => [...k, v])
+                  setKeywordPick('')
+                }}
+                items={existingKeywords.filter((k) => !keywords.includes(k)).map((k) => ({ id: k, name: k }))}
+                placeholder="Add from existing keywords…"
+                ariaLabel="Add existing keyword"
+                wrapperClassName="mb-2"
+                variant="student"
+              />
+            )}
             <div className="flex gap-2">
               <input
                 value={keywordInput}
                 onChange={(e) => setKeywordInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addKeyword() } }}
-                placeholder="Type a keyword and press Add"
+                placeholder="Or type a new keyword and press Add"
                 className={`${inputCls} ${border(show('keywords'))}`}
               />
               <button
@@ -363,6 +398,34 @@ export default function UploadForm() {
       live = false
     }
   }, [key, paperId, reloadKey])
+
+  // Fetch group members for author suggestions
+  useEffect(() => {
+    if (!groupId) { setGroupMembers([]); return }
+    let live = true
+    api.get(`/groups/${groupId}`).then((res) => {
+      if (!live) return
+      const members = res.data?.data?.members ?? []
+      setGroupMembers(members.map((m) => m.name).filter(Boolean))
+    }).catch(() => { if (live) setGroupMembers([]) })
+    return () => { live = false }
+  }, [groupId])
+
+  // Fetch existing keywords from the gallery for suggestions
+  useEffect(() => {
+    let live = true
+    fetchGalleryPapers().then((rows) => {
+      if (!live) return
+      const set = new Set()
+      for (const r of rows || []) {
+        for (const k of (r.keywords || [])) {
+          if (k) set.add(String(k).trim())
+        }
+      }
+      setExistingKeywords([...set].sort())
+    }).catch(() => { if (live) setExistingKeywords([]) })
+    return () => { live = false }
+  }, [])
 
   const ready = state.key === key
   const blocked = ready && paperId && (!state.paper || !canEdit(state.paper.status))
